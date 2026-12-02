@@ -1,36 +1,23 @@
 @echo off
-title ConnectFlow CRM - Spring Boot Backend (Port 8080)
+setlocal enabledelayedexpansion
 cd /d "%~dp0"
-echo ========================================================
-echo   ConnectFlow CRM - Spring Boot Backend & PostgreSQL
-echo ========================================================
-echo Database URL  : jdbc:postgresql://localhost:5432/connectflow_crm
-echo API Endpoint  : http://localhost:8080/api
-echo Web Dashboard : http://localhost:5173
-echo ========================================================
-echo.
 
-echo Freeing Port 8080 if currently occupied...
-for /f "tokens=5" %%a in ('netstat -aon ^| findstr :8080 ^| findstr LISTENING') do (
-    taskkill /f /pid %%a >nul 2>&1
+echo Checking if port 8080 is already in use...
+set "FOUND=0"
+for /f "tokens=5" %%a in ('netstat -aon ^| findstr /C:":8080 " ^| findstr /C:"LISTENING"') do (
+    if not "%%a"=="0" (
+        echo Stopping existing process on port 8080 ^(PID: %%a^)...
+        taskkill /F /PID %%a >nul 2>&1
+        set "FOUND=1"
+    )
 )
-echo Port 8080 cleared!
-echo.
-echo Starting Spring Boot application on port 8080...
-echo.
 
-if exist "target\connectflow-backend-1.0.0.jar" (
-    echo Launching pre-built JAR...
-    java -jar target\connectflow-backend-1.0.0.jar --server.port=8080
+if "!FOUND!"=="1" (
+    echo Port 8080 cleared. Waiting 2 seconds...
+    timeout /t 2 /nobreak >nul
 ) else (
-    echo Building & starting via Maven Wrapper...
-    call mvnw.cmd spring-boot:run
+    echo Port 8080 is free.
 )
 
-if %ERRORLEVEL% NEQ 0 (
-    echo.
-    echo [ERROR] Backend failed to start.
-    echo Please make sure PostgreSQL is running on port 5432 with database 'connectflow_crm'.
-    echo.
-)
-pause
+echo Starting ConnectFlow Spring Boot Backend on http://localhost:8080 ...
+call "%~dp0mvnw.cmd" spring-boot:run

@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConnectFlow CRM — Field-Level Compliance Report</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --danger-bg: #fef2f2;
+      --danger-border: #ef4444;
+      --danger-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 13.5px;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px 36px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 24px;
+      color: #0f172a;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .meta strong { color: var(--text); }
+    .print-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+    .print-btn:hover { background: #1e40af; }
+    h2 {
+      margin: 28px 0 12px 0;
+      font-size: 18px;
+      color: var(--primary);
+      border-left: 4px solid var(--primary);
+      padding-left: 10px;
+    }
+    h3 {
+      margin: 22px 0 8px 0;
+      font-size: 15px;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    code {
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+    }
+    .alert {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0 20px 0;
+      font-size: 13px;
+    }
+    .alert-danger {
+      background: var(--danger-bg);
+      border-left: 4px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 18px 0;
+      font-size: 12.5px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    tr:nth-child(even) td { background: #fafcff; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-red { background: #fee2e2; color: #991b1b; }
+    .b-orange { background: #ffedd5; color: #9a3412; }
+    .b-yellow { background: #fef9c3; color: #854d0e; }
+    .b-green { background: #dcfce7; color: #166534; }
+    .blocker-list {
+      margin: 10px 0 0 0;
+      padding-left: 20px;
+    }
+    .blocker-list li { margin-bottom: 8px; }
+    .footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+    @media print {
+      body { background: #fff; padding: 0; font-size: 11px; }
+      .container { box-shadow: none; border: none; padding: 0; max-width: 100%; }
+      .print-btn { display: none; }
+      h2, h3 { page-break-after: avoid; }
+      table { page-break-inside: auto; font-size: 10.5px; }
+      tr { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div>
+        <h1>ConnectFlow CRM — Field-Level Compliance Explanation &amp; Audit Report</h1>
+        <div class="meta">
+          <strong>Project:</strong> ConnectFlow CRM Backend (<code>d:\CRM-BACKEND12</code>) &nbsp;|&nbsp;
+          <strong>Stack:</strong> Java 17, Spring Boot 3.4.1, PostgreSQL, Spring Security + JJWT, Electron<br />
+          <strong>Applicable Frameworks:</strong> General Backend Security, <strong>DPDP Act (India)</strong>, <strong>GDPR</strong>, and <strong>SOC 2</strong>
+        </div>
+      </div>
+      <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+
+    <h2>1. Data Classification Legend</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 190px;">Classification</th>
+          <th style="width: 340px;">Meaning</th>
+          <th>Required Baseline Controls</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge b-red">Restricted / Credential</span></td>
+          <td>Passwords, secrets, voice/biometric audio recordings</td>
+          <td>Strong hashing/encryption at rest, never returned in API/logs, strict access control &amp; consent</td>
+        </tr>
+        <tr>
+          <td><span class="badge b-orange">PII (Personal Data)</span></td>
+          <td>Names, emails, phone numbers, IP addresses, personal notes</td>
+          <td>Encryption/masking, purpose limitation, consent (DPDP/GDPR), data erasure &amp; export support</td>
+        </tr>
+        <tr>
+          <td><span class="badge b-yellow">Business Confidential</span></td>
+          <td>Addresses, lead pipeline, visit purposes, call outcomes</td>
+          <td>Role-based access control (RBAC), tenant/user isolation, audit trails</td>
+        </tr>
+        <tr>
+          <td><span class="badge b-green">System / Audit Metadata</span></td>
+          <td>Surrogate IDs, timestamps, boolean flags</td>
+          <td>Integrity protection, UTC consistency, immutable audit trail</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="alert">
+      <strong>Global Entity Findings:</strong> Across all 9 JPA entities, there are currently <strong>no <code>@JsonIgnore</code> annotations</strong>, <strong>no field-level encryption (<code>@Convert</code>)</strong>, <strong>no entity-level validation annotations</strong> (DTO-only), and <strong>no Hibernate soft-delete filters</strong> (hard deletes are executed even where <code>is_active</code> exists).
+    </div>
+
+    <h2>2. Field-Level Compliance Matrix (All 9 Entities + Audio Storage)</h2>
+
+    <!-- Entity 1 -->
+    <h3>Entity 1: <code>Employee</code> &rarr; Table <code>employees</code></h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 17%;">Field (Java / SQL)</th>
+          <th style="width: 14%;">Classification</th>
+          <th style="width: 23%;">Current State in Code</th>
+          <th style="width: 23%;">Compliance Requirement</th>
+          <th style="width: 23%;">Action Needed</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>employeeId</code> / <code>employee_id</code></td>
+          <td><span class="badge b-green">System</span></td>
+          <td>Auto-generated PK (<code>BIGINT</code>)</td>
+          <td>Unique internal identifier</td>
+          <td>Keep internal; require auth on all endpoints</td>
+        </tr>
+        <tr>
+          <td><code>fullName</code> / <code>full_name</code></td>
+          <td><span class="badge b-orange">PII</span></td>
+          <td>Plaintext <code>VARCHAR(150)</code></td>
+          <td>DPDP/GDPR Employee PII; restrict to authorized roles</td>
+          <td>Enforce RBAC on <code>/api/employees</code>; align JPA length with SQL</td>
+        </tr>
+        <tr>
+          <td><code>email</code> / <code>email</code></td>
+          <td><span class="badge b-orange">PII</span></td>
+          <td>Plaintext unique login username</td>
+          <td>PII + Auth identifier; protect from enumeration</td>
+          <td>Mask in logs; return generic login errors (avoid "User not found")</td>
+        </tr>
+        <tr>
+          <td><code>phone</code> / <code>phone</code></td>
+          <td><span class="badge b-orange">PII</span></td>
+          <td>Plaintext <code>VARCHAR(20)</code>; no format check</td>
+          <td>Employee PII; restrict visibility &amp; validate</td>
+          <td>Add phone regex validation; mask in logs &amp; non-admin views</td>
+        </tr>
+        <tr>
+          <td><code>passwordHash</code> / <code>password_hash</code></td>
+          <td><span class="badge b-red">Credential</span></td>
+          <td>BCrypt hash, nullable, no <code>@JsonIgnore</code>; <strong>bypassed by hardcoded master passwords</strong></td>
+          <td>SOC 2 / OWASP: mandatory strong hash, never nullable, never serialized</td>
+          <td>Add <code>@JsonIgnore</code>, <code>nullable=false</code>, remove backdoor passwords &amp; startup reset</td>
+        </tr>
+        <tr>
+          <td><code>role</code> / <code>role_id</code></td>
+          <td><span class="badge b-yellow">Confidential</span></td>
+          <td>FK to <code>roles</code> (Administrative / Calling Team / On-field Employee)</td>
+          <td>Least-privilege RBAC; prevent self-elevation</td>
+          <td>Block public <code>/api/auth/register</code> from choosing <code>Administrative</code></td>
+        </tr>
+        <tr>
+          <td><code>active</code> / <code>is_active</code></td>
+          <td><span class="badge b-green">System</span></td>
+          <td>Boolean default <code>true</code>; <strong>unused on delete</strong></td>
+          <td>SOC 2 offboarding: disable instead of hard delete</td>
+          <td>Use for soft-delete &amp; immediately invalidate sessions when <code>false</code></td>
+        </tr>
+        <tr>
+          <td><code>lastLoginAt</code>, <code>createdAt</code>, <code>updatedAt</code></td>
+          <td><span class="badge b-green">Audit</span></td>
+          <td>UTC <code>TIMESTAMPTZ</code></td>
+          <td>Security monitoring &amp; lifecycle tracking</td>
+          <td>Keep immutable <code>createdAt</code>; monitor suspicious login activity</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Entity 2 -->
+    <h3>Entity 2: <code>Role</code> &rarr; Table <code>roles</code></h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 17%;">Field (Java / SQL)</th>
+          <th style="width: 14%;">Classification</th>
+          <th style="width: 23%;">Current State in Code</th>
+          <th style="width: 23%;">Compliance Requirement</th>
+          <th style="width: 23%;">Action Needed</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>roleId</code> / <code>role_id</code></td>
+          <td><span class="badge b-green">System</span></td>
+          <td>Auto-generated PK</td>
+          <td>Reference integrity</td>
+          <td>Keep read-only for non-admins</td>
+        </tr>
+        <tr>
+          <td><code>roleName</code> / <code>role_name</code></td>
+          <td><span class="badge b-yellow">Confidential</span></td>
+          <td>Unique CHECK constraint (3 roles)</td>
+          <td>SOC 2 RBAC enforcement</td>
+          <td>Enforce via <code>@PreAuthorize</code> across all controllers</td>
+        </tr>
+        <tr>
+          <td><code>description</code>, <code>active</code>, <code>createdAt</code>, <code>updatedAt</code></td>
+          <td><span class="badge b-green">System / Audit</span></td>
+          <td>Metadata &amp; UTC timestamps</td>
+          <td>Role lifecycle governance</td>
+          <td>Admin-only edits; filter by <code>is_active=true</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Entity 3 -->
+    <h3>Entity 3: <code>Institute</code> &rarr; Table <code>institutes</code></h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 17%;">Field (Java / SQL)</th>
+          <th style="width: 14%;">Classification</th>
+          <th style="width: 23%;">Current State in Code</th>
+          <th style="width: 23%;">Compliance Requirement</th>
+          <th style="width: 23%;">Action Needed</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>instituteId</code> / <code>institute_id</code></td>
+          <td><span class="badge b-green">System</span></td>
+          <td>Auto-generated PK</td>
+          <td>Object-level ownership enforcement</td>
+          <td>Fix <code>requireVisibleEntity</code> to verify <code>actor</code> ownership</td>
+        </tr>
+        <tr>
+          <td><code>instituteName</code>, <code>branchCount</code></td>
+          <td><span class="badge b-yellow">Confidential</span></td>
+          <td>Plaintext org name &amp; integer <code>&gt;= 1</code></td>
+          <td>B2B client confidentiality</td>
+          <td>Restrict visibility to assigned employee or Admin</td>
+        </tr>
+        <tr>
+          <td><code>streetAddress</code>, <code>village</code>, <code>taluka</code>, <code>district</code>, <code>state</code>, <code>pinCode</code></td>
+          <td><span class="badge b-yellow">Confidential</span> / <span class="badge b-orange">PII</span></td>
+          <td>Plaintext address fields (6-digit PIN validated)</td>
+          <td>Location data (PII if individual/proprietor)</td>
+          <td>Enforce RBAC + HTTPS/TLS in transit</td>
+        </tr>
+        <tr>
+          <td><code>referenceBy</code> / <code>reference_by</code></td>
+          <td><span class="badge b-orange">PII</span></td>
+          <td>Plaintext <code>VARCHAR(150)</code> (referrer person name)</td>
+          <td>DPDP/GDPR third-party personal data</td>
+          <td>Document lawful basis; include in anonymization/erasure</td>
+        </tr>
+        <tr>
+          <td><code>referenceFrom</code> / <code>reference_from</code></td>
+          <td><span class="badge b-yellow">Confidential</span></td>
+          <td>Enum (Employee / Website / WhatsApp / etc.)</td>
+          <td>Lead source &amp; consent evidence</td>
+          <td>Pair with <code>consent_given</code> &amp; <code>consent_at</code> fields</td>
+        </tr>
+        <tr>
+          <td><code>assignedEmployee</code>, <code>leadStatus</code>, <code>priority</code>, <code>nextFollowUpAt</code></td>
+          <td><span class="badge b-yellow">Confidential</span></td>
+          <td>Owner FK &amp; sales pipeline fields</td>
+          <td>Data isolation &amp; commercial confidentiality</td>
+          <td>Enforce strict owner scoping on read/update/delete</td>
+        </tr>
+        <tr>
+          <td><code>notes</code> / <code>notes</code></td>
+          <td><span class="badge b-orange">PII (High Risk)</span></td>
+          <td>Free-text <code>TEXT</code>; <strong>frontend appends contact name &amp; phone into notes</strong></td>
+          <td>Unstructured PII leak; breaks right-to-erasure</td>
+          <td>Stop appending phone/name to <code>notes</code>; keep in <code>institute_contacts</code></td>
+        </tr>
+        <tr>
+          <td><code>active</code> / <code>is_active</code></td>
+          <td><span class="badge b-green">System</span></td>
+          <td>Boolean flag; <strong>hard-deleted with <code>CascadeType.ALL</code></strong></td>
+          <td>Prevent permanent loss of linked CRM history</td>
+          <td>Switch to soft delete (<code>is_active = false</code>); remove destructive cascade</td>
+        </tr>
+        <tr>
+          <td><code>createdBy</code>, <code>updatedBy</code>, <code>createdAt</code>, <code>updatedAt</code></td>
+          <td><span class="badge b-green">Audit</span></td>
+          <td>Actor FKs &amp; UTC timestamps</td>
+          <td>Accountability &amp; audit trail</td>
+          <td>Populate strictly from authenticated JWT principal</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Entity 4 -->
+    <h3>Entity 4: <code>InstituteContact</code> &rarr; Table <code>institute_contacts</code></h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 17%;">Field (Java / SQL)</th>
+          <th style="width: 14%;">Classification</th>
+          <th style="width: 23%;">Current State in Code</th>
+          <th style="width: 23%;">Compliance Requirement</th>
+          <th style="width: 23%;">Action Needed</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>contactId</code>, <code>institute</code></td>
+          <td><span class="badge b-green">System</span> / <span class="badge b-yellow">Conf.</span></td>
+          <td>PK &amp; FK; <strong><code>GET /api/institute-contacts</code> has no RBAC</strong></td>
+          <td>Scope access to authorized institute owner</td>
+          <td>Add RBAC &amp; institute ownership validation</td>
+        </tr>
+        <tr>
+          <td><code>contactName</code> / <code>contact_name</code></td>
+          <td><span class="badge b-orange">PII</span></td>
+          <td>Plaintext <code>VARCHAR(150)</code></td>
+          <td>Direct customer PII (DPDP/GDPR)</td>
+          <td>Add consent tracking; support anonymization on erasure</td>
+        </tr>
+        <tr>
+          <td><code>designation</code> / <code>designation</code></td>
+          <td><span class="badge b-yellow">Confidential</span></td>
+          <td>Plaintext <code>VARCHAR(100)</code></td>
+          <td>Professional metadata</td>
+          <td>Standard RBAC protection</td>
+        </tr>
+        <tr>
+          <td><code>phone</code> / <code>phone</code></td>
+          <td><span class="badge b-orange">PII</span></td>
+          <td>Plaintext <code>VARCHAR(20)</code>; no regex validation</td>
+          <td>Direct customer PII + DND/calling compliance</td>
+          <td>Add validation, mask in logs, add opt-out / DND flag</td>
+        </tr>
+        <tr>
+          <td><code>email</code> / <code>email</code></td>
+          <td><span class="badge b-orange">PII</span></td>
+          <td>Plaintext <code>VARCHAR(255)</code>; <code>@Email</code> on DTO</td>
+          <td>Direct customer PII (DPDP/GDPR)</td>
+          <td>Mask in logs; add communication opt-out flag</td>
+        </tr>
+        <tr>
+          <td><code>notes</code> / <code>notes</code></td>
+          <td><span class="badge b-orange">PII</span></td>
+          <td>Free-text <code>TEXT</code></td>
+          <td>Unstructured PII risk</td>
+          <td>Sanitize input; include in erasure review</td>
+        </tr>
+        <tr>
+          <td><code>primary</code>, <code>active</code>, <code>createdAt</code>, <code>updatedAt</code></td>
+          <td><span class="badge b-green">System / Audit</span></td>
+          <td>Flags &amp; UTC timestamps</td>
+          <td>Soft-delete &amp; retention lifecycle</td>
+          <td>Implement soft delete + retention expiry tracking</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Entity 5 -->
+    <h3>Entity 5: <code>CallLog</code> &rarr; Table <code>call_logs</code></h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 17%;">Field (Java / SQL)</th>
+          <th style="width: 14%;">Classification</th>
+          <th style="width: 23%;">Current State in Code</th>
+          <th style="width: 23%;">Compliance Requirement</th>
+          <th style="width: 23%;">Action Needed</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>callId</code>, <code>institute</code>, <code>employee</code>, <code>contact</code></td>
+          <td><span class="badge b-green">System</span> / <span class="badge b-yellow">Conf.</span></td>
+          <td>PK &amp; FKs; <code>delete</code> has no RBAC/audit; missing ID falls back to <code>all.get(0)</code></td>
+          <td>Traceability &amp; access control</td>
+          <td>Enforce ownership check &amp; audit logging on delete; remove fallback</td>
+        </tr>
+        <tr>
+          <td><code>callType</code>, <code>callDatetime</code>, <code>callOutcome</code>, <code>nextFollowUpAt</code></td>
+          <td><span class="badge b-yellow">Confidential</span></td>
+          <td>Call metadata &amp; timestamps</td>
+          <td>Telecom / calling-hour evidence</td>
+          <td>Retain per policy; audit all modifications</td>
+        </tr>
+        <tr>
+          <td><code>contactPerson</code>, <code>contactPhone</code></td>
+          <td><span class="badge b-orange">PII (Duplicated)</span></td>
+          <td>Plaintext denormalized name &amp; phone</td>
+          <td>Data minimization; creates erasure gaps</td>
+          <td>Prefer <code>contact_id</code> FK or scrub during erasure job</td>
+        </tr>
+        <tr>
+          <td><code>notes</code> / <code>notes</code></td>
+          <td><span class="badge b-orange">PII</span></td>
+          <td>Free-text call summary (JPA length mismatch)</td>
+          <td>Sensitive conversation summary</td>
+          <td>Fix JPA column to <code>text</code>; enforce team-level RBAC</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Entity 6 -->
+    <h3>Entity 6: <code>Visit</code> &rarr; Table <code>visits</code></h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 17%;">Field (Java / SQL)</th>
+          <th style="width: 14%;">Classification</th>
+          <th style="width: 23%;">Current State in Code</th>
+          <th style="width: 23%;">Compliance Requirement</th>
+          <th style="width: 23%;">Action Needed</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>visitId</code>, <code>institute</code>, <code>employee</code>, <code>contact</code></td>
+          <td><span class="badge b-green">System</span> / <span class="badge b-yellow">Conf.</span></td>
+          <td>PK &amp; FKs; <code>delete</code> unprotected &amp; un-audited</td>
+          <td>Field-visit accountability &amp; RBAC</td>
+          <td>Add RBAC &amp; audit logging to delete; remove <code>all.get(0)</code> fallback</td>
+        </tr>
+        <tr>
+          <td><code>visitDatetime</code>, <code>visitStatus</code>, <code>purpose</code></td>
+          <td><span class="badge b-yellow">Confidential</span></td>
+          <td>Visit schedule, status &amp; purpose</td>
+          <td>Employee location/time &amp; business confidentiality</td>
+          <td>Restrict to Admin &amp; assigned On-field Employee</td>
+        </tr>
+        <tr>
+          <td><code>contactPerson</code>, <code>contactPhone</code>, <code>notes</code></td>
+          <td><span class="badge b-orange">PII (Duplicated)</span></td>
+          <td>Plaintext denormalized PII &amp; free-text</td>
+          <td>Data minimization &amp; erasure consistency</td>
+          <td>Include in contact anonymization/erasure workflow</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Entity 7 -->
+    <h3>Entity 7: <code>FollowUp</code> &rarr; Table <code>follow_ups</code></h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 17%;">Field (Java / SQL)</th>
+          <th style="width: 14%;">Classification</th>
+          <th style="width: 23%;">Current State in Code</th>
+          <th style="width: 23%;">Compliance Requirement</th>
+          <th style="width: 23%;">Action Needed</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>followUpId</code>, <code>institute</code>, <code>employee</code>, <code>relatedCall</code></td>
+          <td><span class="badge b-green">System</span> / <span class="badge b-yellow">Conf.</span></td>
+          <td>PK &amp; FKs; <strong><code>/api/follow-ups</code> has no RBAC</strong></td>
+          <td>Least-privilege task scoping</td>
+          <td>Enforce RBAC &amp; ownership checks on all follow-up endpoints</td>
+        </tr>
+        <tr>
+          <td><code>scheduledAt</code>, <code>followUpStatus</code>, <code>completedAt</code>, <code>completedBy</code></td>
+          <td><span class="badge b-yellow">Confidential</span> / <span class="badge b-green">Audit</span></td>
+          <td>Reminder workflow &amp; completion refs</td>
+          <td>Operational SLA &amp; accountability</td>
+          <td>Derive <code>completedBy</code>/<code>createdBy</code> from JWT principal</td>
+        </tr>
+        <tr>
+          <td><code>notes</code> / <code>notes</code></td>
+          <td><span class="badge b-orange">PII (Auto-Copied)</span></td>
+          <td><strong>Auto-populated with contact name &amp; phone from <code>CallLogServiceImpl</code></strong></td>
+          <td>Unintended PII sprawl across tables</td>
+          <td>Store only task summary (not phone/name) or include in erasure</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Entity 8 -->
+    <h3>Entity 8: <code>AuditLog</code> &rarr; Table <code>audit_logs</code></h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 17%;">Field (Java / SQL)</th>
+          <th style="width: 14%;">Classification</th>
+          <th style="width: 23%;">Current State in Code</th>
+          <th style="width: 23%;">Compliance Requirement</th>
+          <th style="width: 23%;">Action Needed</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>auditId</code>, <code>employee</code>, <code>entityType</code>, <code>entityId</code>, <code>action</code></td>
+          <td><span class="badge b-green">Audit</span></td>
+          <td>Tracks CRUD/Auth; <strong><code>'REGISTER'</code> fails SQL CHECK silently; Employee/Call/Visit DELETE unlogged</strong></td>
+          <td>SOC 2 CC7.2 complete tamper-proof audit trail</td>
+          <td>Restrict <code>/api/audit-logs</code> to Admin; allow <code>REGISTER</code>; log all DELETE actions</td>
+        </tr>
+        <tr>
+          <td><code>oldValues</code>, <code>newValues</code> (<code>JSONB</code>)</td>
+          <td><span class="badge b-orange">PII (High Risk)</span></td>
+          <td><strong>Stores full plaintext DTO snapshots (emails, phones, names, addresses)</strong></td>
+          <td>GDPR/DPDP conflict: PII persists after deletion</td>
+          <td>Mask/redact PII fields before persisting JSONB or enforce retention TTL</td>
+        </tr>
+        <tr>
+          <td><code>ipAddress</code> / <code>ip_address</code> (<code>INET</code>)</td>
+          <td><span class="badge b-orange">PII</span></td>
+          <td><strong>Passed as <code>null</code> in Employee/Institute/Contact services</strong></td>
+          <td>SOC 2 forensic traceability + GDPR IP handling</td>
+          <td>Capture client IP on all audited actions (handle trusted proxies)</td>
+        </tr>
+        <tr>
+          <td><code>createdAt</code> / <code>created_at</code></td>
+          <td><span class="badge b-green">Audit</span></td>
+          <td>UTC <code>TIMESTAMPTZ</code></td>
+          <td>Log immutability</td>
+          <td>Revoke DB <code>UPDATE</code>/<code>DELETE</code> on <code>audit_logs</code> for app user</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Entity 9 -->
+    <h3>Entity 9: <code>LoginLogoutLog</code> &rarr; Table <code>login_logout_logs</code></h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 17%;">Field (Java / SQL)</th>
+          <th style="width: 14%;">Classification</th>
+          <th style="width: 23%;">Current State in Code</th>
+          <th style="width: 23%;">Compliance Requirement</th>
+          <th style="width: 23%;">Action Needed</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>logId</code>, <code>employeeId</code>, <code>roleName</code>, <code>fullName</code>, <code>email</code></td>
+          <td><span class="badge b-orange">PII</span> / <span class="badge b-green">Audit</span></td>
+          <td><strong>Raw JPA entity returned by <code>/api/auth/logs</code> without RBAC</strong></td>
+          <td>Admin-only access + DTO boundary + retention</td>
+          <td>Restrict to Admin; wrap in DTO; define retention purge period</td>
+        </tr>
+        <tr>
+          <td><code>actionType</code>, <code>loginTime</code>, <code>logoutTime</code>, <code>status</code></td>
+          <td><span class="badge b-green">Audit</span></td>
+          <td><strong>Mutates existing <code>LOGIN</code> row in-place on <code>LOGOUT</code></strong>; columns missing in <code>schema.sql</code></td>
+          <td>SOC 2: Auth logs must be <strong>append-only</strong></td>
+          <td>Insert separate <code>LOGOUT</code> row; manage schema via Flyway/Liquibase</td>
+        </tr>
+        <tr>
+          <td><code>ipAddress</code>, <code>failureReason</code></td>
+          <td><span class="badge b-orange">PII</span> / <span class="badge b-yellow">Security</span></td>
+          <td>Stores IP &amp; <code>"User not found"</code> / <code>"Invalid password"</code></td>
+          <td>Keep internal only — never expose to login caller</td>
+          <td>Admin-only visibility; return generic error message to clients</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Audio Recordings -->
+    <h3>Unmanaged Storage: Voice Call Recordings (<code>data/recordings/</code>)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 17%;">Asset / Field</th>
+          <th style="width: 14%;">Classification</th>
+          <th style="width: 23%;">Current State in Code</th>
+          <th style="width: 23%;">Compliance Requirement</th>
+          <th style="width: 23%;">Action Needed</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Audio File (<code>rec_*.ext</code>)</td>
+          <td><span class="badge b-red">Restricted / Voice PII</span></td>
+          <td><strong>Unencrypted on local disk</strong>, no DB record, no auth, <strong>path traversal flaw</strong>, unrestricted file extension</td>
+          <td>DPDP/GDPR call-recording consent + encryption at rest + strict access control</td>
+          <td>Fix path traversal, allowlist audio extensions/MIME, encrypt files, enforce RBAC &amp; retention</td>
+        </tr>
+        <tr>
+          <td>Upload Metadata (<code>contactName</code>, <code>phone</code>, <code>notes</code>)</td>
+          <td><span class="badge b-orange">PII</span></td>
+          <td>Accepted on upload, returned in JSON, <strong>not persisted</strong></td>
+          <td>Traceability &amp; erasure linkage</td>
+          <td>Persist recording metadata + consent flag linked to <code>call_logs</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. Critical System-Level Compliance Blockers</h2>
+    <div class="alert alert-danger">
+      <strong>High-Priority Risks Found in Codebase (Must Fix Before Any Compliance Audit):</strong>
+      <ol class="blocker-list">
+        <li><strong>Authentication Bypassed (<code>SecurityConfig.java</code> &amp; <code>JwtAuthenticationFilter.java</code>):</strong> <code>/api/**</code> uses <code>.permitAll()</code>, and requests without a Bearer token are <strong>automatically authenticated as Admin (<code>amit.patil@example.com</code>)</strong>.</li>
+        <li><strong>Hardcoded Backdoor Master Passwords (<code>AuthServiceImpl.java</code> &amp; <code>DefaultEmployeePasswordInitializer.java</code>):</strong> Login accepts hardcoded passwords (<code>root</code>, <code>password123</code>, <code>neha123</code>, <code>amit123</code>, <code>rohit123</code>) for any account, and server restart resets 6 accounts back to <code>root</code>.</li>
+        <li><strong>Hardcoded JWT Secret &amp; Wildcard CORS (<code>application.properties</code> &amp; <code>CorsConfig.java</code>):</strong> Static JWT secret committed in source code; CORS allows <code>*</code> with <code>allowCredentials(true)</code>.</li>
+        <li><strong>Broken Object-Level Authorization / IDOR (<code>InstituteServiceImpl.java</code>):</strong> <code>requireVisibleEntity(id, actor)</code> ignores <code>actor</code>, and missing IDs fall back to <code>all.get(0)</code>.</li>
+        <li><strong>Desktop Client Plaintext Secrets (<code>ConnectFlow-Desktop.html</code> &amp; <code>main.js</code>):</strong> Electron sets <code>webSecurity: false</code> and stores CRM data + user passwords in <strong>plaintext</strong> in <code>localStorage</code>.</li>
+        <li><strong>Missing DPDP / GDPR Privacy Controls:</strong> No consent tracking fields, no Data Export / Right-to-Erasure APIs, no retention auto-purge job, and HTTP-only (no TLS/HTTPS).</li>
+      </ol>
+    </div>
+
+    <h2>4. Recommended Remediation Priority Roadmap</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 22%;">Priority</th>
+          <th style="width: 24%;">Scope</th>
+          <th>Key Implementation Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge b-red">P0 — Immediate</span><br />Security Blockers</td>
+          <td>Auth, Secrets, File Upload, Desktop</td>
+          <td>Remove <code>.permitAll()</code> &amp; auto-admin fallback; remove hardcoded backdoor passwords &amp; startup reset; move JWT secret &amp; DB password to env vars; restrict CORS; fix audio path traversal &amp; MIME allowlist; disable <code>webSecurity: false</code> and plaintext <code>localStorage</code> passwords.</td>
+        </tr>
+        <tr>
+          <td><span class="badge b-orange">P1 — High</span><br />Compliance Foundation</td>
+          <td>Field Protection, RBAC, Audit Integrity</td>
+          <td>Enforce <code>@PreAuthorize</code> + ownership checks across all controllers; switch hard deletes (<code>CascadeType.ALL</code>) to soft deletes (<code>is_active</code>); audit all <code>DELETE</code> actions &amp; client IPs; make audit/auth logs append-only; mask PII in logs &amp; JSONB snapshots; add Flyway/Liquibase (<code>ddl-auto=validate</code>).</td>
+        </tr>
+        <tr>
+          <td><span class="badge b-yellow">P2 — Standard-Specific</span><br />DPDP / GDPR / SOC 2</td>
+          <td>Privacy Rights &amp; Encryption</td>
+          <td>Add <code>consent_given</code>, <code>consent_at</code>, <code>consent_source</code> fields; build Data Export &amp; Right-to-Erasure (anonymization) APIs; encrypt audio recordings &amp; sensitive PII at rest; enforce HTTPS/TLS; schedule retention auto-purge jobs.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="footer">
+      Generated for ConnectFlow CRM (<code>d:\CRM-BACKEND12</code>) &bull; Click <strong>"Print / Save as PDF"</strong> at top-right to export as PDF.
+    </div>
+  </div>
+</body>
+</html>

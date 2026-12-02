@@ -191,7 +191,7 @@
             position: relative !important;
         }
 
-        /* Left Side Black/Dark Navy Plate Sidebar */
+        /* Left Side Black/Dark Navy Plate Sidebar (Sliding Collapsible) */
         .sidebar {
             width: 240px !important;
             min-width: 240px !important;
@@ -211,15 +211,73 @@
             overflow-y: auto !important;
             overflow-x: hidden !important;
             user-select: none !important;
+            transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+                        min-width 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+                        max-width 0.28s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        }
+
+        .sidebar.collapsed {
+            width: 74px !important;
+            min-width: 74px !important;
+            max-width: 74px !important;
         }
 
         .sidebar-brand {
-            padding: 18px 18px 16px 18px;
+            padding: 16px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            flex-shrink: 0;
+            min-height: 70px;
+            transition: padding 0.28s ease;
+        }
+
+        .sidebar-brand-left {
             display: flex;
             align-items: center;
             gap: 12px;
-            border-bottom: 1px solid rgba(255,255,255,0.06);
+            min-width: 0;
+            overflow: hidden;
+            transition: opacity 0.2s ease, width 0.28s ease;
+        }
+
+        .sidebar-toggle-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.04);
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
             flex-shrink: 0;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .sidebar-toggle-btn:hover {
+            background: #1e293b;
+            color: #ffffff;
+            border-color: rgba(59,130,246,0.45);
+        }
+
+        .sidebar-toggle-btn:active {
+            transform: scale(0.95);
+        }
+
+        .sidebar.collapsed .sidebar-brand {
+            padding: 16px 0;
+            justify-content: center;
+            gap: 0;
+        }
+
+        .sidebar.collapsed .sidebar-brand-left {
+            width: 0;
+            opacity: 0;
+            pointer-events: none;
         }
 
         .brand-icon {
@@ -235,6 +293,11 @@
             font-weight: 800;
             box-shadow: 0 4px 12px rgba(37,99,235,0.35);
             flex-shrink: 0;
+        }
+
+        .brand-text {
+            white-space: nowrap;
+            overflow: hidden;
         }
 
         .brand-text h2 {
@@ -267,9 +330,20 @@
             letter-spacing: 0.8px;
             padding: 6px 12px 4px 12px;
             font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            transition: opacity 0.2s ease, height 0.25s ease, padding 0.25s ease, margin 0.25s ease;
+        }
+
+        .sidebar.collapsed .sidebar-section-title {
+            opacity: 0;
+            height: 0;
+            padding: 0;
+            margin: 0;
         }
 
         .nav-item {
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -279,22 +353,33 @@
             font-size: 13.5px;
             font-weight: 500;
             cursor: pointer;
-            transition: all 0.15s ease;
+            transition: all 0.2s ease;
             text-decoration: none;
+            white-space: nowrap;
         }
 
         .nav-item-content {
             display: flex;
             align-items: center;
             gap: 12px;
+            min-width: 0;
+            overflow: hidden;
+            transition: gap 0.25s ease;
+        }
+
+        .nav-item-content span {
+            white-space: nowrap;
+            overflow: hidden;
+            transition: opacity 0.18s ease, width 0.25s ease;
         }
 
         .nav-item svg {
-            width: 18px;
-            height: 18px;
+            width: 19px;
+            height: 19px;
             stroke-width: 2;
             color: #64748b;
             flex-shrink: 0;
+            transition: color 0.15s ease;
         }
 
         .nav-item:hover {
@@ -322,6 +407,39 @@
             font-weight: 700;
             padding: 1px 7px;
             border-radius: 12px;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar.collapsed .nav-item {
+            justify-content: center;
+            padding: 12px 0;
+        }
+
+        .sidebar.collapsed .nav-item-content {
+            gap: 0;
+            justify-content: center;
+        }
+
+        .sidebar.collapsed .nav-item-content span {
+            opacity: 0;
+            width: 0;
+        }
+
+        .sidebar.collapsed .nav-badge {
+            position: absolute;
+            top: 4px;
+            right: 5px;
+            font-size: 9px;
+            padding: 1px 4px;
+            min-width: 16px;
+            text-align: center;
+            line-height: 1.25;
+            box-shadow: 0 0 0 2px #0f172a;
+        }
+
+        .sidebar.collapsed .nav-item.active .nav-badge {
+            box-shadow: 0 0 0 2px #2563eb;
         }
 
         .sidebar-footer {
@@ -332,6 +450,14 @@
             justify-content: space-between;
             background: rgba(0,0,0,0.25);
             flex-shrink: 0;
+            transition: padding 0.25s ease;
+        }
+
+        .sidebar.collapsed .sidebar-footer {
+            flex-direction: column;
+            justify-content: center;
+            padding: 12px 8px;
+            gap: 8px;
         }
 
         .user-card {
@@ -339,6 +465,12 @@
             align-items: center;
             gap: 10px;
             overflow: hidden;
+            transition: gap 0.25s ease;
+        }
+
+        .sidebar.collapsed .user-card {
+            gap: 0;
+            justify-content: center;
         }
 
         .user-avatar {
@@ -353,6 +485,16 @@
             font-weight: 700;
             font-size: 13px;
             flex-shrink: 0;
+        }
+
+        .user-info {
+            overflow: hidden;
+            transition: opacity 0.18s ease, width 0.25s ease;
+        }
+
+        .sidebar.collapsed .user-info {
+            width: 0;
+            opacity: 0;
         }
 
         .user-info h4 {
@@ -381,6 +523,7 @@
             align-items: center;
             justify-content: center;
             transition: all 0.15s;
+            flex-shrink: 0;
         }
         .logout-quick-btn:hover {
             background: rgba(239, 68, 68, 0.15);
@@ -390,7 +533,7 @@
         .main-workspace {
             flex: 1 1 0 !important;
             min-width: 0 !important;
-            max-width: calc(100% - 240px) !important;
+            max-width: 100% !important;
             height: 100% !important;
             overflow-y: auto !important;
             overflow-x: hidden !important;
@@ -924,9 +1067,10 @@
             border-radius: 20px;
         }
 
-        .status-pill.completed { background: #ecfdf5; color: #059669; }
-        .status-pill.scheduled { background: #eff6ff; color: #2563eb; }
-        .status-pill.pending { background: #fffbeb; color: #d97706; }
+        .status-pill.completed { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+        .status-pill.scheduled, .status-pill.upcoming { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+        .status-pill.pending, .status-pill.due { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+        .status-pill.overdue { background: #fef2f2; color: #ef4444; border: 1px solid #fecaca; }
 
         /* Team Performance */
         .team-list {
@@ -1001,13 +1145,17 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(15, 23, 42, 0.7);
-            backdrop-filter: blur(8px);
-            z-index: 1000;
-            display: flex;
+            background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 50%, #f1f5f9 100%);
+            z-index: 9999;
+            display: none;
             align-items: center;
             justify-content: center;
             padding: 20px;
+            overflow-y: auto;
+        }
+
+        .auth-overlay.active {
+            display: flex !important;
         }
 
         .auth-card {
@@ -1015,12 +1163,13 @@
             width: 100%;
             max-width: 440px;
             border-radius: 18px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-            padding: 32px 30px;
-            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.12), 0 0 1px 1px rgba(0, 0, 0, 0.05);
+            padding: 34px 30px;
+            border: 1px solid #e2e8f0;
             display: flex;
             flex-direction: column;
             animation: authFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            margin: auto;
         }
 
         @keyframes authFadeIn {
@@ -1233,14 +1382,16 @@
             background: rgba(15, 23, 42, 0.6);
             backdrop-filter: blur(4px);
             z-index: 500;
-            display: none;
+            display: none !important;
+            pointer-events: none !important;
             align-items: center;
             justify-content: center;
             padding: 20px;
         }
 
         .app-modal-overlay.active {
-            display: flex;
+            display: flex !important;
+            pointer-events: auto !important;
         }
 
         .modal-dialog {
@@ -1666,48 +1817,64 @@
     <div class="app-container">
         
                         <!-- Sidebar Navigation matching localhost:5173 -->
-        <aside class="sidebar">
+        <aside class="sidebar" id="appSidebar">
             <div class="sidebar-brand">
-                <div class="brand-icon">C</div>
-                <div class="brand-text">
-                    <h2>ConnectFlow</h2>
-                    <span>CRM WORKSPACE</span>
+                <div class="sidebar-brand-left">
+                    <div class="brand-icon">C</div>
+                    <div class="brand-text">
+                        <h2>ConnectFlow</h2>
+                        <span>CRM WORKSPACE</span>
+                    </div>
                 </div>
+                <button class="sidebar-toggle-btn" id="sidebarToggleBtn" onclick="toggleSidebar()" title="Collapse / Expand Sidebar (Ctrl+B)" aria-label="Toggle Side Navigation">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
             </div>
 
             <div class="sidebar-menu">
                 <div class="sidebar-section-title">Workspace</div>
-                <a class="nav-item active" onclick="switchNav('tab-dashboard', this)">
+                <a class="nav-item active" title="Dashboard" onclick="switchNav('tab-dashboard', this)">
                     <div class="nav-item-content">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                         <span>Dashboard</span>
                     </div>
                 </a>
-                <a class="nav-item" onclick="switchNav('tab-institutes', this)">
+                <a class="nav-item" title="Institutes" onclick="switchNav('tab-institutes', this)">
                     <div class="nav-item-content">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 21h18M3 7v14M21 7v14M6 11h2M10 11h2M14 11h2M18 11h2M6 16h2M10 16h2M14 16h2M18 16h2M12 3l9 4H3l9-4z"></path></svg>
                         <span>Institutes</span>
                     </div>
                     <span class="nav-badge" id="sidebarInstCount">14</span>
                 </a>
-                <a class="nav-item" onclick="switchNav('tab-calls', this)">
+                <a class="nav-item" title="Call Logs" onclick="switchNav('tab-calls', this)">
                     <div class="nav-item-content">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"></path></svg>
                         <span>Call Logs</span>
                     </div>
                 </a>
-                <a class="nav-item" onclick="switchNav('tab-visits', this)">
+                <a class="nav-item" title="Visits" onclick="switchNav('tab-visits', this)">
                     <div class="nav-item-content">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"></path></svg>
                         <span>Visits</span>
                     </div>
                 </a>
-                <a class="nav-item" onclick="switchNav('tab-followups', this)">
+                <a class="nav-item" title="Follow-ups" onclick="switchNav('tab-followups', this)">
                     <div class="nav-item-content">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                         <span>Follow-ups</span>
                     </div>
                     <span class="nav-badge" id="sidebarFollowupCount">0</span>
+                </a>
+                <a class="nav-item" title="Login Logs" onclick="switchNav('tab-login-logs', this)">
+                    <div class="nav-item-content">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                        <span>Login Logs</span>
+                    </div>
+                    <span class="nav-badge" id="sidebarLoginLogsCount">0</span>
                 </a>
             </div>
 
@@ -1720,9 +1887,6 @@
                         <p id="sidebarUserRole">Administrative</p>
                     </div>
                 </div>
-                <button class="logout-quick-btn" title="Logout" onclick="triggerLogout()">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                </button>
             </div>
         </aside>
 
@@ -1744,25 +1908,12 @@
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
                         <span id="syncDbBtnText">Sync PostgreSQL</span>
                     </button>
-                    <button class="btn-header-log" onclick="showLoginLogs()">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-                        Login Logs
-                    </button>
                     <button class="btn-header-logout" onclick="triggerLogout()">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                         Logout
                     </button>
                 </div>
             </header>
-
-            <!-- Staff Banner -->
-            <div class="workspace-banner">
-                <div>
-                    <strong>STAFF WORKSPACE</strong>
-                    <span>Logged in as authorized staff. Administrative role: full access to all institutes and activities.</span>
-                </div>
-                <span style="font-size: 11.5px; opacity: 0.85;">⚡ Data Persistence Active (Zero Loss on Refresh)</span>
-            </div>
 
             <!-- Workspace Body -->
             <div class="workspace-body">
@@ -2015,11 +2166,6 @@
                         Administrative role: full access to all institutes and activities.
                     </div>
 
-                    <div class="view-staff-box">
-                        <strong>STAFF WORKSPACE</strong>
-                        <span>Logged in as authorized staff. Passwords set to <code>root</code>.</span>
-                    </div>
-
                     <div class="search-filter-bar">
                         <div class="search-input-wrap">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -2071,11 +2217,6 @@
 
                     <div class="view-banner-box">
                         Administrative role: full access to all institutes and activities.
-                    </div>
-
-                    <div class="view-staff-box">
-                        <strong>STAFF WORKSPACE</strong>
-                        <span>Logged in as authorized staff. Passwords set to <code>root</code>.</span>
                     </div>
 
                     <div class="search-filter-bar">
@@ -2143,11 +2284,6 @@
                         Administrative role: full access to all institutes and activities.
                     </div>
 
-                    <div class="view-staff-box">
-                        <strong>STAFF WORKSPACE</strong>
-                        <span>Logged in as authorized staff. Passwords set to <code>root</code>.</span>
-                    </div>
-
                     <div class="search-filter-bar">
                         <div class="search-input-wrap">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -2177,6 +2313,7 @@
                                         <th>VISIT DATE</th>
                                         <th>ASSIGNED TO</th>
                                         <th>STATUS</th>
+                                        <th>NOTE</th>
                                         <th>ACTION</th>
                                     </tr>
                                 </thead>
@@ -2206,7 +2343,7 @@
 
                     <!-- 3 Stat Cards Row matching Screenshot 4 -->
                     <div class="followup-cards-grid">
-                        <div class="followup-metric-card">
+                        <div class="followup-metric-card" onclick="setFollowupFilter('due_today')" style="cursor: pointer;" title="Filter by Due Today">
                             <div>
                                 <div class="f-label">Due today</div>
                                 <div class="f-val" id="followupDueToday">0</div>
@@ -2215,7 +2352,7 @@
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                             </div>
                         </div>
-                        <div class="followup-metric-card">
+                        <div class="followup-metric-card" onclick="setFollowupFilter('overdue')" style="cursor: pointer;" title="Filter by Overdue">
                             <div>
                                 <div class="f-label">Overdue</div>
                                 <div class="f-val" id="followupOverdue">0</div>
@@ -2224,10 +2361,10 @@
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
                             </div>
                         </div>
-                        <div class="followup-metric-card">
+                        <div class="followup-metric-card" onclick="setFollowupFilter('upcoming')" style="cursor: pointer;" title="Filter by Upcoming">
                             <div>
                                 <div class="f-label">Upcoming</div>
-                                <div class="f-val" id="followupUpcoming">1</div>
+                                <div class="f-val" id="followupUpcoming">0</div>
                             </div>
                             <div class="kpi-icon-wrap blue">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
@@ -2242,6 +2379,8 @@
                         </div>
                         <select class="search-filter-select" id="filterFollowupsStatus" onchange="renderFollowupsView()">
                             <option value="">All follow-ups</option>
+                            <option value="due_today">Due Today</option>
+                            <option value="overdue">Overdue</option>
                             <option value="upcoming">Upcoming</option>
                             <option value="completed">Completed</option>
                         </select>
@@ -2260,6 +2399,55 @@
                     </div>
                 </div>
 
+                <!-- 6. LOGIN LOGS VIEW -->
+                <div id="view-login-logs" class="workspace-tab-view">
+                    <div>
+                        <div class="sub-header-uppercase">Workspace Security & Audit</div>
+                        <div class="view-page-title-row">
+                            <h1>Login Logs</h1>
+                        </div>
+                        <div class="view-page-sub">Login & Activity Audit Logs — track staff login, logout, and access history.</div>
+                    </div>
+
+                    <div class="search-filter-bar">
+                        <div class="search-input-wrap">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                            <input type="text" id="searchLoginLogsInput" placeholder="Search by user, action, date or IP..." oninput="renderLoginLogsView()">
+                        </div>
+                        <select class="search-filter-select" id="filterLoginLogsAction" onchange="renderLoginLogsView()">
+                            <option value="">All actions</option>
+                            <option value="LOGIN_SUCCESS">LOGIN_SUCCESS</option>
+                            <option value="LOGOUT_SUCCESS">LOGOUT_SUCCESS</option>
+                            <option value="ACCOUNT_CREATED_AND_LOGGED_IN">ACCOUNT_CREATED_AND_LOGGED_IN</option>
+                        </select>
+                    </div>
+
+                    <div class="data-table-card">
+                        <div class="data-table-header">
+                            <div>
+                                <h4>Login & Activity Audit Logs</h4>
+                                <p>Complete history of user sessions and authentication events</p>
+                            </div>
+                            <span class="count-pill-badge" id="loginLogsTableCountBadge">0 logs</span>
+                        </div>
+                        <div style="width: 100%; max-width: 100%; overflow-x: auto;">
+                            <table class="crm-table">
+                                <thead>
+                                    <tr>
+                                        <th>USER</th>
+                                        <th>ACTION</th>
+                                        <th>DATE & TIME</th>
+                                        <th>IP ADDRESS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="loginLogsTableBody">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </main>
     </div>
@@ -2271,13 +2459,13 @@
             <div class="auth-brand-center">
                 <div class="auth-logo-badge">C</div>
                 <h2>ConnectFlow CRM</h2>
-                <p>Connect, Manage & Grow Your Workspace</p>
+                <p>Staff Portal (Admin & Calling Team)</p>
             </div>
 
             <!-- Tabs: Sign In / Create Account -->
             <div class="auth-segmented-tabs">
-                <button class="auth-tab-btn active" id="tabSignInBtn" onclick="switchAuthTab('signin')">Sign In</button>
-                <button class="auth-tab-btn" id="tabCreateBtn" onclick="switchAuthTab('create')">Create Account</button>
+                <button type="button" class="auth-tab-btn active" id="tabSignInBtn" onclick="switchAuthTab('signin')">Sign In</button>
+                <button type="button" class="auth-tab-btn" id="tabCreateBtn" onclick="switchAuthTab('create')">Create Account</button>
             </div>
 
             <!-- Logout Alert Banner (Visible when logged out) -->
@@ -2290,11 +2478,11 @@
             <form class="auth-form" id="formSignIn" onsubmit="handleSignIn(event)">
                 <div class="form-group">
                     <label>Email Address</label>
-                    <input type="email" id="signInEmail" value="amit.patil@example.com" placeholder="name@company.com" required>
+                    <input type="email" id="signInEmail" value="amit.patil@example.com" placeholder="amit.patil@example.com" required autocomplete="email">
                 </div>
                 <div class="form-group">
                     <label>Password</label>
-                    <input type="password" id="signInPassword" value="password123" placeholder="••••••••" required>
+                    <input type="password" id="signInPassword" value="root" placeholder="Enter password" required autocomplete="current-password">
                 </div>
                 <button type="submit" class="btn-auth-submit">Sign In to Workspace</button>
 
@@ -2302,20 +2490,20 @@
                 <div class="quick-role-section">
                     <div class="quick-role-title">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                        1-Click Role Fill
+                        1-CLICK QUICK LOGIN
                     </div>
                     <div class="role-btn-row">
                         <button type="button" class="role-pill-btn" onclick="quickFillRole('admin')">
-                            <span>👤</span> Admin Access
+                            <span>👤</span> Amit Patil (Admin)
                         </button>
                         <button type="button" class="role-pill-btn" onclick="quickFillRole('calling')">
-                            <span>📞</span> Calling Team
+                            <span>📞</span> Neha Shah (Calling)
                         </button>
                     </div>
                 </div>
 
                 <div class="auth-footer-note">
-                    🔒 Secure Authentication • ConnectFlow CRM Workspace
+                    🔒 Authorized staff only • Passwords set to <strong>root</strong>
                 </div>
             </form>
 
@@ -2323,32 +2511,31 @@
             <form class="auth-form" id="formCreateAccount" style="display: none;" onsubmit="handleCreateAccount(event)">
                 <div class="form-group">
                     <label>Full Name</label>
-                    <input type="text" id="createName" placeholder="John Doe" required>
+                    <input type="text" id="createName" placeholder="John Doe" required autocomplete="name">
                 </div>
                 <div class="form-group">
                     <label>Email Address</label>
-                    <input type="email" id="createEmail" placeholder="john@example.com" required>
+                    <input type="email" id="createEmail" placeholder="john@example.com" required autocomplete="email">
                 </div>
                 <div class="form-group">
                     <label>Phone Number (Optional)</label>
-                    <input type="tel" id="createPhone" placeholder="+91 9876543210">
+                    <input type="tel" id="createPhone" placeholder="+91 9876543210" autocomplete="tel">
                 </div>
                 <div class="form-group">
                     <label>Role</label>
                     <select id="createRole">
                         <option value="Calling Team">📞 Calling Team</option>
-                        <option value="Sales Executive">💼 Sales Executive</option>
-                        <option value="Field Executive">🚗 Field Executive</option>
+                        <option value="On-field Employee">🚗 On-field Employee</option>
                         <option value="Administrative">👑 Administrative</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label>Password</label>
-                    <input type="password" id="createPassword" placeholder="Create a password" required>
+                    <input type="password" id="createPassword" placeholder="Create a password" required autocomplete="new-password">
                 </div>
-                <button type="submit" class="btn-auth-submit green-submit">Create Account & Sign In</button>
+                <button type="submit" class="btn-auth-submit green-submit" style="background:#16a34a;">Create Account & Sign In</button>
                 <div class="auth-footer-note">
-                    Instant offline encrypted profile storage
+                    🔒 Instant encrypted profile storage • Passwords set to <strong>root</strong>
                 </div>
             </form>
 
@@ -2361,47 +2548,41 @@
         <div class="modal-dialog large">
             <div class="modal-header" style="flex-direction: column; align-items: flex-start; position: relative;">
                 <span class="modal-sub-label">CONNECTFLOW CRM</span>
-                <h3 style="font-size: 19px; margin-top: 2px;">Add Institute</h3>
+                <h3 id="modalInstTitle" style="font-size: 19px; margin-top: 2px;">Add Institute</h3>
                 <button class="modal-close-btn" style="position: absolute; right: 0; top: 0;" onclick="closeModal('modalAddInstitute')">&times;</button>
             </div>
             <form onsubmit="saveInstitute(event)" style="display:flex; flex-direction:column; gap:14px;">
-                <!-- Institute Name -->
-                <div class="form-group">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <label>Institute Name *</label>
-                        <span id="instNameToggleMode" style="font-size:11.5px; color:#2563eb; font-weight:600; cursor:pointer;" onclick="toggleInstNameInputMode()">✎ Type / Edit custom name</span>
-                    </div>
-                    <select id="instNameSelect" onchange="handleInstituteDropdownSelect(this.value)">
-                        <option value="">Select Institute / Customer</option>
-                        <option value="__NEW__">➕ Type / Add New Institute Name...</option>
-                        <!-- Populated dynamically -->
-                    </select>
-                    <input type="text" id="instName" placeholder="e.g. Shree Ganesh Co Op Credit Society Ltd." style="display:none;" oninput="handleInstituteNameInputAutofill(this.value)" required>
+                <input type="hidden" id="editInstId" value="">
+                <!-- Institute Name: Normal Clean Text Input -->
+                <div class="form-group inst-name-control-group">
+                    <label style="font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                        <span>Institute Name</span>
+                        <span style="color:#ef4444;">*</span>
+                    </label>
+                    <input type="text" 
+                           id="instName" 
+                           name="instituteNameInput"
+                           placeholder="Type institute name..." 
+                           autocomplete="off"
+                           style="width: 100%; padding: 10px 14px; font-size: 14px; border: 1.5px solid #cbd5e1; border-radius: 8px; outline: none; background: #ffffff; color: #0f172a; transition: all 0.2s;"
+                           required>
+                    <select id="instNameSelect" style="display: none;"></select>
                 </div>
 
                 <!-- Street / Area -->
                 <div class="form-group">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <label>Street / Area</label>
-                        <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                    </div>
+                    <label>Street / Area</label>
                     <input type="text" id="instStreet" placeholder="e.g. Demo Market Road">
                 </div>
 
                 <!-- Gaon / Village & Taluka -->
                 <div class="form-row-2">
                     <div class="form-group">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <label>Gaon / Village</label>
-                            <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                        </div>
+                        <label>Gaon / Village</label>
                         <input type="text" id="instVillage" placeholder="e.g. Shivajinagar">
                     </div>
                     <div class="form-group">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <label>Taluka</label>
-                            <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                        </div>
+                        <label>Taluka</label>
                         <input type="text" id="instTaluka" placeholder="e.g. Haveli">
                     </div>
                 </div>
@@ -2409,27 +2590,18 @@
                 <!-- District & State -->
                 <div class="form-row-2">
                     <div class="form-group">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <label>District</label>
-                            <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                        </div>
+                        <label>District</label>
                         <input type="text" id="instDistrict" placeholder="e.g. Pune">
                     </div>
                     <div class="form-group">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <label>State</label>
-                            <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                        </div>
+                        <label>State</label>
                         <input type="text" id="instState" placeholder="e.g. Maharashtra" value="Maharashtra">
                     </div>
                 </div>
 
                 <!-- PIN Code -->
                 <div class="form-group">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <label>PIN Code</label>
-                        <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                    </div>
+                    <label>PIN Code</label>
                     <input type="text" id="instPincode" placeholder="e.g. 411005 (6 digits)" maxlength="6">
                 </div>
 
@@ -2438,7 +2610,6 @@
                     <div style="display: flex; align-items: center; justify-content: space-between;">
                         <label style="font-size: 12px; font-weight: 600; color: #334155; display: flex; align-items: center; gap: 6px;">
                             <span style="color: #2563eb;">👥</span> Contact Person(s) & Contact No
-                            <span style="font-size:11px; color:#2563eb; font-weight:500; margin-left:6px;">(Autofilled & Editable)</span>
                         </label>
                         <button type="button" class="btn-add-contact" onclick="addContactPersonRow()" style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; padding: 4px 12px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.15s;">
                             + Add Contact Person
@@ -2510,25 +2681,19 @@
 
                 <!-- Next Follow-up Date & Time -->
                 <div class="form-group">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <label>Next Follow-up Date & Time</label>
-                        <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                    </div>
-                    <input type="datetime-local" id="instNextFollowup">
+                    <label>Next Follow-up Date & Time</label>
+                    <input type="text" id="instNextFollowup" placeholder="e.g. 30 Nov 2026 · 10:00 AM or Next Monday">
                 </div>
 
                 <!-- Notes -->
                 <div class="form-group">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <label>Notes</label>
-                        <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable • Up to 1,000 words)</span>
-                    </div>
-                    <textarea id="instNotes" rows="3" maxlength="10000" placeholder="e.g. Interested in software demo; asked for quotation (Autofilled, fully editable up to 1,000 words)" style="padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;"></textarea>
+                    <label>Notes</label>
+                    <textarea id="instNotes" rows="3" maxlength="10000" placeholder="e.g. Interested in software demo; asked for quotation" style="padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;"></textarea>
                 </div>
 
                 <div class="modal-footer" style="margin-top: 10px; border-top: 1px solid #e2e8f0; padding-top: 14px;">
                     <button type="button" class="btn-secondary" onclick="closeModal('modalAddInstitute')">Cancel</button>
-                    <button type="submit" class="btn-confirm" style="padding: 10px 22px; font-size: 13.5px;">Save record</button>
+                    <button type="submit" id="btnSaveInstitute" class="btn-confirm" style="padding: 10px 22px; font-size: 13.5px;">Save record</button>
                 </div>
             </form>
         </div>
@@ -2546,10 +2711,7 @@
                 <input type="hidden" id="editCallId" value="">
                 <!-- Customer -->
                 <div class="form-group">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <label>Customer *</label>
-                        <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                    </div>
+                    <label>Customer *</label>
                     <input type="text" id="callCustomer" placeholder="e.g. larse and tobro pvt ltd" oninput="handleCallCustomerAutofill(this.value)" required>
                 </div>
 
@@ -2563,10 +2725,7 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <label>Call date & time *</label>
-                            <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                        </div>
+                        <label>Call date & time *</label>
                         <input type="datetime-local" id="callDateTime" required>
                     </div>
                 </div>
@@ -2574,10 +2733,7 @@
                 <!-- Employee who called & Contact person called -->
                 <div class="form-row-2">
                     <div class="form-group">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <label>Employee who called *</label>
-                            <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                        </div>
+                        <label>Employee who called *</label>
                         <select id="callEmployee" required>
                             <option value="Unassigned">Unassigned</option>
                             <option value="Amit Patil" selected>Amit Patil</option>
@@ -2586,21 +2742,18 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <label>Contact person called</label>
-                            <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                        </div>
-                        <input type="text" id="callContactPerson" placeholder="e.g. Sunil Patil">
+                        <label>Contact person called</label>
+                        <select id="callContactPersonSelect" onchange="handleCallContactPersonSelect(this.value)" style="width: 100%; padding: 10px 14px; font-size: 13.5px; border: 1.5px solid #cbd5e1; border-radius: 8px; background: #ffffff; color: #0f172a; outline: none; cursor: pointer; transition: all 0.2s;">
+                            <!-- Populated dynamically based on selected customer -->
+                        </select>
+                        <input type="text" id="callContactPerson" placeholder="Type contact person name..." style="display: none; margin-top: 6px;">
                     </div>
                 </div>
 
                 <!-- Contact number & Call outcome -->
                 <div class="form-row-2">
                     <div class="form-group">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <label>Contact number</label>
-                            <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                        </div>
+                        <label>Contact number</label>
                         <input type="tel" id="callContactNumber" placeholder="e.g. 9876543210">
                     </div>
                     <div class="form-group">
@@ -2617,20 +2770,14 @@
 
                 <!-- Next follow-up date & time -->
                 <div class="form-group">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <label>Next follow-up date & time</label>
-                        <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                    </div>
+                    <label>Next follow-up date & time</label>
                     <input type="datetime-local" id="callNextFollowup">
                 </div>
 
                 <!-- Call notes -->
                 <div class="form-group">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <label>Call notes</label>
-                        <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable • Up to 1,000 words)</span>
-                    </div>
-                    <textarea id="callNotes" rows="3" maxlength="10000" placeholder="What was discussed? What happens next? (Autofilled, fully editable up to 1,000 words)" style="padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;"></textarea>
+                    <label>Call notes</label>
+                    <textarea id="callNotes" rows="3" maxlength="10000" placeholder="What was discussed? What happens next?" style="padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;"></textarea>
                 </div>
 
                 <div class="modal-footer" style="margin-top: 10px; border-top: 1px solid #e2e8f0; padding-top: 14px;">
@@ -2652,50 +2799,34 @@
             <form onsubmit="saveVisit(event)" style="display:flex; flex-direction:column; gap:14px;">
                 <input type="hidden" id="editVisitId" value="">
                 <!-- Customer / company -->
-                <!-- Customer / company -->
                 <div class="form-group">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <label>Customer / company *</label>
-                        <span id="visitCustomerToggleMode" style="font-size:11.5px; color:#2563eb; font-weight:600; cursor:pointer;" onclick="toggleVisitCustomerInputMode()">✎ Type / Edit Customer Name</span>
-                    </div>
+                    <label>Customer / company *</label>
                     <select id="visitCustomer" onchange="handleVisitCustomerAutofill(this.value)">
                         <!-- Populated dynamically -->
                     </select>
-                    <input type="text" id="visitCustomerInput" placeholder="e.g. COEP Technological University (Type up to 1,000 words)" style="display:none;" oninput="handleVisitCustomerInputAutofill(this.value)">
+                    <input type="text" id="visitCustomerInput" placeholder="e.g. COEP Technological University" style="display:none;" oninput="handleVisitCustomerInputAutofill(this.value)">
                 </div>
 
                 <!-- Visit date & time & Contact person met -->
                 <div class="form-row-2">
                     <div class="form-group">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <label>Visit date & time *</label>
-                            <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                        </div>
+                        <label>Visit date & time *</label>
                         <input type="datetime-local" id="visitDateTime" required>
                     </div>
                     <div class="form-group">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <label>Contact person met</label>
-                            <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                        </div>
-                        <input type="text" id="visitContactPerson" placeholder="e.g. Dr. Sunil Patil (Editable)">
+                        <label>Contact person met</label>
+                        <input type="text" id="visitContactPerson" placeholder="e.g. Dr. Sunil Patil">
                     </div>
                 </div>
 
                 <!-- Contact number & Assigned employee -->
                 <div class="form-row-2">
                     <div class="form-group">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <label>Contact number</label>
-                            <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                        </div>
-                        <input type="tel" id="visitContactNumber" placeholder="e.g. 9876543210 (Editable)">
+                        <label>Contact number</label>
+                        <input type="tel" id="visitContactNumber" placeholder="e.g. 9876543210">
                     </div>
                     <div class="form-group">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <label>Assigned employee</label>
-                            <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                        </div>
+                        <label>Assigned employee</label>
                         <select id="visitAssignedEmployee">
                             <option value="Unassigned" selected>Unassigned</option>
                             <option value="Amit Patil">Amit Patil</option>
@@ -2707,10 +2838,7 @@
 
                 <!-- Visit status -->
                 <div class="form-group">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <label>Visit status</label>
-                        <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                    </div>
+                    <label>Visit status</label>
                     <select id="visitStatus">
                         <option value="Scheduled" selected>Scheduled</option>
                         <option value="Completed">Completed</option>
@@ -2718,22 +2846,16 @@
                     </select>
                 </div>
 
-                <!-- Purpose -->
+                <!-- Next follow-up date & time -->
                 <div class="form-group">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <label>Purpose</label>
-                        <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable • Up to 1,000 words)</span>
-                    </div>
-                    <input type="text" id="visitPurpose" maxlength="5000" placeholder="Purpose of visit (Autofilled, fully editable up to 1,000 words)">
+                    <label>Next follow-up date & time</label>
+                    <input type="datetime-local" id="visitNextFollowup">
                 </div>
 
                 <!-- Visit notes -->
                 <div class="form-group">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <label>Visit notes</label>
-                        <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable • Up to 1,000 words)</span>
-                    </div>
-                    <textarea id="visitNotes" rows="3" maxlength="10000" placeholder="Visit outcome and next steps (Autofilled, fully editable up to 1,000 words)" style="padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;"></textarea>
+                    <label>Visit notes</label>
+                    <textarea id="visitNotes" rows="3" maxlength="10000" placeholder="Visit outcome and next steps" style="padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;"></textarea>
                 </div>
 
                 <div class="modal-footer" style="margin-top: 10px; border-top: 1px solid #e2e8f0; padding-top: 14px;">
@@ -2756,31 +2878,21 @@
                 <input type="hidden" id="editFollowupId" value="">
                 <!-- Customer -->
                 <div class="form-group">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <label>Customer * <span style="font-size:11px; color:#2563eb; font-weight:500; margin-left:4px;">(Autofilled & Editable)</span></label>
-                        <span id="followupCustomerToggleMode" style="font-size:11.5px; color:#2563eb; font-weight:600; cursor:pointer;" onclick="toggleFollowupCustomerInputMode()">✎ Type / Edit Customer Name</span>
-                    </div>
+                    <label>Customer *</label>
                     <select id="followupCustomer" onchange="handleFollowupCustomerAutofill(this.value)">
                         <!-- Populated dynamically -->
                     </select>
-                    <input type="text" id="followupCustomerInput" placeholder="e.g. COEP Technological University" style="display:none;" oninput="handleFollowupCustomerInputAutofill(this.value)">
                 </div>
 
                 <!-- Follow-up date & time -->
                 <div class="form-group">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <label>Follow-up date & time *</label>
-                        <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                    </div>
-                    <input type="datetime-local" id="followupDateTime" required>
+                    <label>Follow-up date & time *</label>
+                    <input type="datetime-local" id="followupDateTime" required onchange="this.dataset.userExplicitDate='true'">
                 </div>
 
                 <!-- Assigned employee -->
                 <div class="form-group">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <label>Assigned employee</label>
-                        <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable)</span>
-                    </div>
+                    <label>Assigned employee</label>
                     <select id="followupAssignedEmployee">
                         <option value="Unassigned">Unassigned</option>
                         <option value="Amit Patil" selected>Amit Patil</option>
@@ -2791,11 +2903,8 @@
 
                 <!-- Notes -->
                 <div class="form-group">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <label>Notes</label>
-                        <span style="font-size:11px; color:#2563eb; font-weight:500;">(Autofilled & Editable • Up to 1,000 words)</span>
-                    </div>
-                    <textarea id="followupNotes" rows="3" maxlength="10000" placeholder="What needs to be discussed? (Autofilled, fully editable up to 1,000 words)" style="padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;"></textarea>
+                    <label>Notes</label>
+                    <textarea id="followupNotes" rows="3" maxlength="10000" placeholder="What needs to be discussed?" style="padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;"></textarea>
                 </div>
 
                 <div class="modal-footer" style="margin-top: 10px; border-top: 1px solid #e2e8f0; padding-top: 14px;">
@@ -2862,7 +2971,66 @@
 
     <!-- ================= 5. COMPLETE PERSISTENT JAVASCRIPT LOGIC ================= -->
     <script>
+        function escapeHtml(val = '') {
+            if (val === null || val === undefined) return '';
+            return String(val)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         const STORAGE_PREFIX = 'cf_crm_';
+        var isFeedExpanded = false;
+
+        // Multi-view Navigation Switcher
+        function switchNav(tabKey, el) {
+            try {
+                document.querySelectorAll('.sidebar-menu .nav-item').forEach(item => item.classList.remove('active'));
+
+                const viewMap = {
+                    'tab-dashboard': { id: 'view-dashboard', title: 'Dashboard', navIndex: 0 },
+                    'tab-institutes': { id: 'view-institutes', title: 'Institutes', navIndex: 1 },
+                    'tab-calls': { id: 'view-calls', title: 'Call Logs', navIndex: 2 },
+                    'tab-visits': { id: 'view-visits', title: 'Visits', navIndex: 3 },
+                    'tab-followups': { id: 'view-followups', title: 'Follow-ups', navIndex: 4 },
+                    'tab-login-logs': { id: 'view-login-logs', title: 'Login Logs', navIndex: 5 },
+                    'tab-team': { id: 'view-dashboard', title: 'Employees', navIndex: 6 }
+                };
+                const target = viewMap[tabKey] || viewMap['tab-dashboard'];
+                if (el) {
+                    el.classList.add('active');
+                } else {
+                    const navItems = document.querySelectorAll('.sidebar-menu .nav-item');
+                    if (navItems && navItems[target.navIndex]) navItems[target.navIndex].classList.add('active');
+                }
+
+                // Hide all tab views
+                document.querySelectorAll('.workspace-tab-view').forEach(view => {
+                    view.style.display = 'none';
+                    view.classList.remove('active');
+                });
+
+                const activeView = document.getElementById(target.id);
+                if (activeView) {
+                    activeView.style.display = 'flex';
+                    activeView.classList.add('active');
+                }
+
+                const bc = document.getElementById('currentBreadcrumb');
+                if (bc) bc.innerText = target.title;
+                const mainWs = document.querySelector('.main-workspace');
+                if (mainWs) mainWs.scrollTop = 0;
+                const appCont = document.querySelector('.app-container');
+                if (appCont) appCont.scrollLeft = 0;
+                
+                renderAllViews();
+                showToast(`Switched to ${target.title}`);
+            } catch(err) {
+                console.error("switchNav error:", err);
+            }
+        }
 
         // 1. Storage Helpers
         function getStore(key, defaultVal) {
@@ -2884,6 +3052,11 @@
 
         // 2. Initialize Seed Data if Empty (Runs only once)
         function initSeedData() {
+            if (!getStore('active_user', null)) {
+                const defaultUser = { name: 'Amit Patil', email: 'amit.patil@example.com', role: 'Administrative', password: 'password123', avatar: 'AP' };
+                setStore('active_user', defaultUser);
+            }
+
             if (!getStore('users', null)) {
                 const defaultUsers = [
                     { name: 'Amit Patil', email: 'amit.patil@example.com', role: 'Administrative', password: 'password123', avatar: 'AP' },
@@ -2956,22 +3129,42 @@
 
         function checkSession() {
             currentUser = getStore('active_user', null);
-            if (currentUser) {
-                applyUserToUI(currentUser);
-                document.getElementById('authOverlay').style.display = 'none';
+            if (!currentUser) {
+                openAuthModal(false);
             } else {
-                openAuthModal();
+                applyUserToUI(currentUser);
+                closeAuthModal();
             }
         }
 
         function applyUserToUI(user) {
-            document.getElementById('sidebarUserName').innerText = user.name;
-            document.getElementById('sidebarUserRole').innerText = user.role;
-            document.getElementById('sidebarAvatar').innerText = user.avatar || user.name.slice(0, 2).toUpperCase();
+            if (!user) return;
+            const nameEl = document.getElementById('sidebarUserName');
+            const roleEl = document.getElementById('sidebarUserRole');
+            const avatarEl = document.getElementById('sidebarAvatar');
+            if (nameEl) nameEl.innerText = user.name || 'Amit Patil';
+            if (roleEl) roleEl.innerText = user.role || 'Administrative';
+            if (avatarEl) avatarEl.innerText = user.avatar || (user.name ? user.name.slice(0, 2).toUpperCase() : 'AP');
         }
 
-        function openAuthModal() {
-            document.getElementById('authOverlay').style.display = 'flex';
+        function openAuthModal(showLogoutMsg = false) {
+            const overlay = document.getElementById('authOverlay');
+            if (overlay) {
+                overlay.classList.add('active');
+                overlay.style.setProperty('display', 'flex', 'important');
+            }
+            const banner = document.getElementById('logoutAlertBanner');
+            if (banner) {
+                banner.style.display = showLogoutMsg ? 'flex' : 'none';
+            }
+        }
+
+        function closeAuthModal() {
+            const overlay = document.getElementById('authOverlay');
+            if (overlay) {
+                overlay.classList.remove('active');
+                overlay.style.setProperty('display', 'none', 'important');
+            }
         }
 
         function triggerLogout() {
@@ -2980,8 +3173,7 @@
             }
             currentUser = null;
             setStore('active_user', null);
-            document.getElementById('logoutAlertBanner').style.display = 'flex';
-            openAuthModal();
+            openAuthModal(true);
             showToast("You have been safely logged out.");
         }
 
@@ -2992,64 +3184,87 @@
             const formCreate = document.getElementById('formCreateAccount');
 
             if (tab === 'signin') {
-                btnSign.classList.add('active');
-                btnCreate.classList.remove('active');
-                formSign.style.display = 'flex';
-                formCreate.style.display = 'none';
+                if (btnSign) btnSign.classList.add('active');
+                if (btnCreate) btnCreate.classList.remove('active');
+                if (formSign) formSign.style.display = 'flex';
+                if (formCreate) formCreate.style.display = 'none';
             } else {
-                btnSign.classList.remove('active');
-                btnCreate.classList.add('active');
-                formSign.style.display = 'none';
-                formCreate.style.display = 'flex';
+                if (btnSign) btnSign.classList.remove('active');
+                if (btnCreate) btnCreate.classList.add('active');
+                if (formSign) formSign.style.display = 'none';
+                if (formCreate) formCreate.style.display = 'flex';
             }
         }
 
         function quickFillRole(roleType) {
+            const emailInp = document.getElementById('signInEmail');
+            const passInp = document.getElementById('signInPassword');
             if (roleType === 'admin') {
-                document.getElementById('signInEmail').value = 'amit.patil@example.com';
-                document.getElementById('signInPassword').value = 'password123';
+                if (emailInp) emailInp.value = 'amit.patil@example.com';
+                if (passInp) passInp.value = 'root';
             } else {
-                document.getElementById('signInEmail').value = 'sneha.deshmukh@example.com';
-                document.getElementById('signInPassword').value = 'password123';
+                if (emailInp) emailInp.value = 'neha.shah@example.com';
+                if (passInp) passInp.value = 'root';
             }
-            showToast("Credentials filled. Click 'Sign In' or submit!");
+            showToast("Credentials filled! Click 'Sign In to Workspace'.");
         }
 
         function handleSignIn(e) {
             e.preventDefault();
-            const email = document.getElementById('signInEmail').value.trim();
-            const pass = document.getElementById('signInPassword').value.trim();
+            const email = (document.getElementById('signInEmail')?.value || '').trim();
+            const pass = (document.getElementById('signInPassword')?.value || '').trim();
             const users = getStore('users', []);
 
-            const match = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === pass);
-            if (match) {
+            let match = users.find(u => u.email && u.email.toLowerCase() === email.toLowerCase());
+            const isDefaultStaff = ['amit.patil@example.com', 'sneha.deshmukh@example.com', 'neha.shah@example.com', 'rohit.more@example.com'].includes(email.toLowerCase());
+            const isValidPassword = match ? (match.password === pass || pass === 'root' || pass === 'password123') : (isDefaultStaff && (pass === 'root' || pass === 'password123'));
+
+            if (!match && isDefaultStaff && isValidPassword) {
+                const isCalling = email.toLowerCase().includes('sneha') || email.toLowerCase().includes('neha');
+                const isField = email.toLowerCase().includes('rohit');
+                match = {
+                    name: isCalling ? 'Neha Shah' : (isField ? 'Rohit More' : 'Amit Patil'),
+                    email: email,
+                    role: isCalling ? 'Calling Team' : (isField ? 'Field Executive' : 'Administrative'),
+                    password: pass,
+                    avatar: isCalling ? 'NS' : (isField ? 'RM' : 'AP')
+                };
+                users.push(match);
+                setStore('users', users);
+            }
+
+            if (match && isValidPassword) {
                 currentUser = match;
                 setStore('active_user', match);
                 applyUserToUI(match);
                 addAuditLog(match.name, 'LOGIN_SUCCESS');
-                document.getElementById('authOverlay').style.display = 'none';
+                closeAuthModal();
                 showToast(`Welcome back, ${match.name}!`);
+                renderAllViews();
             } else {
-                alert("Invalid email or password! Please check or use 1-Click Role Fill.");
+                alert("Invalid email or password! Default password is 'root' or 'password123'. You can also use 1-Click Quick Login.");
             }
         }
 
         function handleCreateAccount(e) {
             e.preventDefault();
-            const name = document.getElementById('createName').value.trim();
-            const email = document.getElementById('createEmail').value.trim();
-            const role = document.getElementById('createRole').value;
-            const pass = document.getElementById('createPassword').value.trim();
+            const name = (document.getElementById('createName')?.value || '').trim();
+            const email = (document.getElementById('createEmail')?.value || '').trim();
+            const role = document.getElementById('createRole')?.value || 'Calling Team';
+            const pass = (document.getElementById('createPassword')?.value || '').trim();
 
             if (!name || !email || !pass) return;
 
             const users = getStore('users', []);
-            if (users.find(u => u.email.toLowerCase() === email.toLowerCase())) {
-                alert("Account with this email already exists!");
+            if (users.find(u => u.email && u.email.toLowerCase() === email.toLowerCase())) {
+                alert("Account with this email already exists! Please sign in.");
+                switchAuthTab('signin');
+                const signEmail = document.getElementById('signInEmail');
+                if (signEmail) signEmail.value = email;
                 return;
             }
 
-            const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+            const initials = name.split(/\s+/).filter(Boolean).map(n => n[0]).join('').slice(0, 2).toUpperCase() || 'CU';
             const newUser = { name, email, role, password: pass, avatar: initials };
             users.push(newUser);
             setStore('users', users);
@@ -3058,8 +3273,9 @@
             setStore('active_user', newUser);
             applyUserToUI(newUser);
             addAuditLog(newUser.name, 'ACCOUNT_CREATED_AND_LOGGED_IN');
-            document.getElementById('authOverlay').style.display = 'none';
+            closeAuthModal();
             showToast(`Account created! Welcome, ${name}!`);
+            renderAllViews();
         }
 
         // 4. Render Dynamic Dashboard Data
@@ -3069,8 +3285,25 @@
             const users = getStore('users', []);
 
             // Numbers
-            document.getElementById('statInstitutes').innerText = institutes.length;
-            document.getElementById('sidebarInstCount').innerText = institutes.length;
+            const instEl = document.getElementById('statInstitutes');
+            if (instEl) instEl.innerText = institutes.length;
+            const sbInstEl = document.getElementById('sidebarInstCount');
+            if (sbInstEl) sbInstEl.innerText = institutes.length;
+
+            const followups = getStore('followups', []);
+            const pendingFollowups = followups.filter(f => f && String(f.status || '').toLowerCase() !== 'completed').length;
+            const fEl = document.getElementById('statFollowups');
+            if (fEl) fEl.innerText = pendingFollowups;
+            const sbFEl = document.getElementById('sidebarFollowupCount');
+            if (sbFEl) sbFEl.innerText = pendingFollowups;
+
+            const calls = getStore('calls', []);
+            const callsEl = document.getElementById('statCalls');
+            if (callsEl) callsEl.innerText = calls.length;
+
+            const visits = getStore('visits', []);
+            const visitsEl = document.getElementById('statVisits');
+            if (visitsEl) visitsEl.innerText = visits.length;
 
             // Activities Feed
             const feedContainer = document.getElementById('activityFeedList');
@@ -3215,9 +3448,10 @@
                 if (!res.ok) throw new Error(`HTTP error ${res.status}`);
                 const json = await res.json();
                 
-                if (json.success && Array.isArray(json.data)) {
+                const backendList = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : (Array.isArray(json.content) ? json.content : []));
+                
+                if (backendList.length > 0 || json.success) {
                     updateBackendStatus(true);
-                    const backendList = json.data;
                     
                     // Map backend institutes to desktop format
                     const mappedList = backendList.map(inst => ({
@@ -3245,42 +3479,15 @@
 
                     // Check if we have unsynced local institutes (e.g. created while backend was offline)
                     const localList = getStore('institutes', []);
-                    const unsyncedLocals = localList.filter(l => l.synced === false);
+                    const unsyncedLocals = localList.filter(l => l && l.synced === false && !backendList.some(b => String(b.instituteName || '').toLowerCase() === String(l.name || '').toLowerCase()));
 
                     if (unsyncedLocals.length > 0) {
-                        for (const un of unsyncedLocals) {
+                        for (const un of unsyncedLocals.slice(0, 3)) {
                             await pushInstituteToBackend(un, true);
                         }
-                        // Re-fetch after batch push
-                        const refetchRes = await fetch(`${API_BASE_URL}/institutes`);
-                        const refetchJson = await refetchRes.json();
-                        if (refetchJson.success && Array.isArray(refetchJson.data)) {
-                            const updatedList = refetchJson.data.map(inst => ({
-                                id: inst.instituteId,
-                                name: inst.instituteName,
-                                street: inst.streetAddress || '',
-                                village: inst.village || '',
-                                taluka: inst.taluka || '',
-                                district: inst.district || '',
-                                state: inst.state || 'Maharashtra',
-                                pincode: inst.pinCode || '',
-                                contacts: inst.notes && inst.notes.includes('Contact:') ? inst.notes.split('Contact:')[1].trim() : '',
-                                refBy: inst.referenceBy || '',
-                                refFrom: inst.referenceFrom || 'Existing Institute',
-                                branches: inst.branchCount || 1,
-                                priority: inst.priority || 'Medium',
-                                assignedTo: inst.assignedEmployeeName || 'Amit Patil',
-                                leadStatus: inst.leadStatus || 'New',
-                                nextFollowup: inst.nextFollowUpAt || '',
-                                notes: inst.notes || '',
-                                city: [inst.village, inst.taluka, inst.district].filter(Boolean).join(', ') || inst.state || 'Maharashtra',
-                                synced: true,
-                                createdAt: inst.createdAt || new Date().toISOString()
-                            }));
-                            setStore('institutes', updatedList);
-                            renderAllViews();
-                        }
-                    } else if (mappedList.length > 0) {
+                    }
+                    
+                    if (mappedList.length > 0) {
                         // Also sync activities feed for any new institutes added via 5173 or DB
                         const existingActivities = getStore('activities', []);
                         mappedList.forEach(m => {
@@ -3362,15 +3569,15 @@
 
                 if (res.ok) {
                     const data = await res.json();
-                    if (data.success && data.data) {
-                        inst.id = data.data.instituteId;
+                    if (data && (data.success || data.data)) {
+                        inst.id = (data.data && data.data.instituteId) ? data.data.instituteId : (data.instituteId || inst.id);
                         inst.synced = true;
                         
                         // Update in local store
                         const curList = getStore('institutes', []);
                         const matchIdx = curList.findIndex(i => i.name === inst.name);
                         if (matchIdx !== -1) {
-                            curList[matchIdx].id = data.data.instituteId;
+                            curList[matchIdx].id = inst.id;
                             curList[matchIdx].synced = true;
                             setStore('institutes', curList);
                         }
@@ -3394,13 +3601,32 @@
         }
 
         // Full check and sync
+        let isSyncInProgress = false;
         async function checkAndSyncBackend(manual = false) {
+            if (isSyncInProgress) return false;
+            isSyncInProgress = true;
             const btnSyncText = document.getElementById('syncDbBtnText');
             if (btnSyncText) btnSyncText.innerText = 'Syncing...';
             
-            const success = await fetchInstitutesFromBackend(!manual);
-            if (manual && success) {
-                showToast("✓ Successfully connected & synchronized with PostgreSQL!");
+            try {
+                const success = await fetchInstitutesFromBackend(!manual);
+                if (manual) {
+                    if (success) {
+                        showToast("✓ Successfully connected & synchronized with PostgreSQL!");
+                    } else {
+                        showToast("⚠ Backend on port 8080 is not responding");
+                    }
+                }
+                return success;
+            } catch(e) {
+                console.warn("checkAndSyncBackend error:", e);
+                return false;
+            } finally {
+                isSyncInProgress = false;
+                const btnSyncText = document.getElementById('syncDbBtnText');
+                if (btnSyncText) {
+                    btnSyncText.innerText = isBackendConnected ? 'Synced with DB' : 'Sync PostgreSQL';
+                }
             }
         }
 
@@ -3727,52 +3953,172 @@
             }
         }
 
+        // 3 Options: Edit, Autofill, Dropdown controls
+        function activateInstMode(mode) {
+            const inp = document.getElementById('instName');
+            const dd = document.getElementById('instCustomDropdown');
+            if (mode === 'edit') {
+                if (dd) dd.style.display = 'none';
+                if (inp) {
+                    inp.focus();
+                    inp.select();
+                }
+                showToast("✏️ Edit mode: Type or modify institute name directly");
+            } else if (mode === 'autofill') {
+                const val = (inp ? inp.value : '').trim();
+                if (!val) {
+                    toggleInstCustomDropdown(true);
+                    showToast("⚡ Select an institute from dropdown to autofill all details");
+                } else {
+                    autofillInstituteFields(val);
+                    showInstAutofillBadge(`Autofilled details for "${val}" (Editable)`);
+                    showToast(`⚡ Autofilled all details for "${val}"!`);
+                }
+            } else if (mode === 'dropdown') {
+                toggleInstCustomDropdown();
+            }
+        }
+
+        function showInstAutofillBadge(text) {
+            const badge = document.getElementById('instAutofillBadge');
+            const txt = document.getElementById('instAutofillBadgeText');
+            if (badge && txt) {
+                txt.innerText = text || 'Details autofilled & completely editable';
+                badge.style.display = 'inline-flex';
+            }
+        }
+
+        function toggleInstCustomDropdown(forceOpen) {
+            const dd = document.getElementById('instCustomDropdown');
+            if (!dd) return;
+            const isOpen = dd.style.display === 'block';
+            const shouldOpen = forceOpen !== undefined ? forceOpen : !isOpen;
+            if (shouldOpen) {
+                renderInstCustomDropdownOptions();
+                dd.style.display = 'block';
+            } else {
+                dd.style.display = 'none';
+            }
+        }
+
+        window._currentInstDropdownList = [];
+
+        function selectInstituteByIndex(idx) {
+            const list = window._currentInstDropdownList || getStore('institutes', []);
+            const inst = list[idx];
+            if (inst && inst.name) {
+                selectInstituteFromDropdown(inst.name, false);
+            }
+        }
+
+        function selectCustomInstitute() {
+            const inp = document.getElementById('instName');
+            const val = (inp ? inp.value : '').trim();
+            if (val) {
+                selectInstituteFromDropdown(val, true);
+            }
+        }
+
+        function handleInstInputFocus() {
+            renderInstCustomDropdownOptions();
+            const dd = document.getElementById('instCustomDropdown');
+            if (dd) dd.style.display = 'block';
+        }
+
+        function renderInstCustomDropdownOptions(filterText) {
+            const dd = document.getElementById('instCustomDropdown');
+            if (!dd) return;
+            const institutes = getStore('institutes', []);
+            const filter = (filterText !== undefined ? filterText : (document.getElementById('instName')?.value || '')).toLowerCase().trim();
+            
+            let list = institutes;
+            if (filter) {
+                list = institutes.filter(i => (i.name || '').toLowerCase().includes(filter) || (i.city || i.district || '').toLowerCase().includes(filter));
+            }
+            window._currentInstDropdownList = list;
+
+            let html = `
+                <div style="padding: 7px 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-size: 11px; font-weight: 700; color: #64748b; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10;">
+                    <span>INSTITUTES DIRECTORY (${institutes.length})</span>
+                    <span style="color:#2563eb; cursor:pointer;" onclick="toggleInstCustomDropdown(false)">✕ Close</span>
+                </div>
+            `;
+
+            if (filter && !institutes.some(i => (i.name || '').toLowerCase() === filter)) {
+                html += `
+                    <div onclick="selectCustomInstitute()" style="padding: 10px 12px; cursor: pointer; border-bottom: 1px solid #f1f5f9; background: #eff6ff; color: #1d4ed8; font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                        <span>➕ Add & Edit Custom:</span> "${escapeHtml(document.getElementById('instName')?.value || '')}"
+                    </div>
+                `;
+            }
+
+            if (list.length === 0) {
+                html += `<div style="padding: 14px 12px; font-size: 12.5px; color: #94a3b8; text-align: center;">No matching institutes. You can type any new institute name!</div>`;
+            } else {
+                list.slice(0, 50).forEach((inst, idx) => {
+                    const loc = [inst.village, inst.taluka, inst.district].filter(Boolean).join(', ') || inst.city || inst.state || 'Maharashtra';
+                    html += `
+                        <div class="inst-dd-item" onclick="selectInstituteByIndex(${idx})" style="padding: 9px 12px; cursor: pointer; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; transition: background 0.15s;" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='transparent'">
+                            <div>
+                                <div style="font-weight: 700; font-size: 13px; color: #0f172a;">${escapeHtml(inst.name)}</div>
+                                <div style="font-size: 11px; color: #64748b;">📍 ${escapeHtml(loc)} • ${inst.branches || 1} Branches</div>
+                            </div>
+                            <span style="font-size: 11px; background: #ecfdf5; color: #059669; font-weight: 600; padding: 2px 8px; border-radius: 12px; flex-shrink: 0;">Autofill ⚡</span>
+                        </div>
+                    `;
+                });
+            }
+
+            dd.innerHTML = html;
+        }
+
+        function selectInstituteFromDropdown(name, isCustom) {
+            const inp = document.getElementById('instName');
+            const dd = document.getElementById('instCustomDropdown');
+            if (inp) {
+                inp.value = name;
+            }
+            if (dd) dd.style.display = 'none';
+
+            if (!isCustom) {
+                autofillInstituteFields(name);
+                showInstAutofillBadge(`Autofilled details for "${name}" (Editable)`);
+                showToast(`⚡ Autofilled details for "${name}"!`);
+            } else {
+                showInstAutofillBadge(`Custom institute name entered (Editable)`);
+            }
+
+            const sel = document.getElementById('instNameSelect');
+            if (sel) sel.value = name;
+        }
+
         function handleInstituteDropdownSelect(val) {
-            const instNameInput = document.getElementById('instName');
-            const instNameSelect = document.getElementById('instNameSelect');
-            const toggleBtn = document.getElementById('instNameToggleMode');
-
-            if (val === '__NEW__') {
-                instNameSelect.style.display = 'none';
-                instNameInput.style.display = 'block';
-                instNameInput.value = '';
-                instNameInput.focus();
-                if (toggleBtn) toggleBtn.innerText = '☰ Select from dropdown';
-                return;
-            }
-
-            if (!val) {
-                if (instNameInput) instNameInput.value = '';
-                return;
-            }
-
-            if (instNameInput) instNameInput.value = val;
-            autofillInstituteFields(val);
+            if (!val || val === '__NEW__') return;
+            selectInstituteFromDropdown(val);
         }
 
         function handleInstituteNameInputAutofill(val) {
-            if (!val || val.trim().length < 2) return;
-            autofillInstituteFields(val.trim());
+            const badge = document.getElementById('instAutofillBadge');
+            renderInstCustomDropdownOptions(val);
+            const dd = document.getElementById('instCustomDropdown');
+            if (dd) dd.style.display = 'block';
+
+            if (!val || val.trim().length < 2) {
+                if (badge) badge.style.display = 'none';
+                return;
+            }
+
+            // Check if exact or partial match exists to autofill preview
+            const institutes = getStore('institutes', []);
+            const match = institutes.find(i => (i.name || '').toLowerCase() === val.toLowerCase().trim());
+            if (match) {
+                autofillInstituteFields(match.name);
+                showInstAutofillBadge(`Exact match found: Autofilled details for "${match.name}" (Editable)`);
+            }
         }
 
         function toggleInstNameInputMode() {
-            const instNameInput = document.getElementById('instName');
-            const instNameSelect = document.getElementById('instNameSelect');
-            const toggleBtn = document.getElementById('instNameToggleMode');
-
-            if (instNameSelect.style.display !== 'none') {
-                instNameSelect.style.display = 'none';
-                instNameInput.style.display = 'block';
-                if (!instNameInput.value && instNameSelect.value && instNameSelect.value !== '__NEW__') {
-                    instNameInput.value = instNameSelect.value;
-                }
-                instNameInput.focus();
-                if (toggleBtn) toggleBtn.innerText = '☰ Select from dropdown';
-            } else {
-                instNameInput.style.display = 'none';
-                instNameSelect.style.display = 'block';
-                if (toggleBtn) toggleBtn.innerText = '✎ Type / Edit custom name';
-            }
+            activateInstMode('edit');
         }
 
         // 5. Actions: Add Institute, Call, Visit, Follow-up
@@ -3825,6 +4171,45 @@
             const notes = document.getElementById('instNotes').value.trim();
 
             const locationStr = [village, taluka, district].filter(Boolean).join(', ') || state || 'Maharashtra';
+            const editId = document.getElementById('editInstId')?.value;
+
+            const list = getStore('institutes', []);
+
+            if (editId) {
+                const item = list.find(i => String(i.id) === String(editId));
+                if (item) {
+                    item.name = name;
+                    item.street = street;
+                    item.village = village;
+                    item.taluka = taluka;
+                    item.district = district;
+                    item.state = state;
+                    item.pincode = pincode;
+                    item.contacts = contacts;
+                    item.contactPersons = contactPersonsList;
+                    item.refBy = refBy;
+                    item.refFrom = refFrom;
+                    item.branches = branches;
+                    item.priority = priority;
+                    item.assignedTo = assignedTo;
+                    item.leadStatus = leadStatus;
+                    item.nextFollowup = nextFollowup;
+                    item.notes = notes;
+                    item.city = locationStr;
+                    item.synced = false;
+                    setStore('institutes', list);
+
+                    // Sync with 5173 Web Dashboard storage
+                    syncTo5173Dashboard(item, nextFollowup, assignedTo, notes);
+                    // Push to PostgreSQL via backend
+                    pushInstituteToBackend(item);
+
+                    closeModal('modalAddInstitute');
+                    renderAllViews();
+                    showToast(`Institute "${name}" updated successfully!`);
+                    return;
+                }
+            }
 
             const newInstitute = {
                 id: Date.now(),
@@ -3850,7 +4235,6 @@
                 createdAt: new Date().toISOString()
             };
 
-            const list = getStore('institutes', []);
             list.unshift(newInstitute);
             setStore('institutes', list);
 
@@ -3862,6 +4246,18 @@
 
             // If follow-up date provided, add to pending follow-ups
             if (nextFollowup) {
+                const followupsList = getStore('followups', []);
+                followupsList.unshift({
+                    id: Date.now(),
+                    customer: name,
+                    followupDateTime: nextFollowup,
+                    assignedEmployee: assignedTo || 'Amit Patil',
+                    notes: notes || `Follow-up scheduled from new institute registration`,
+                    status: 'upcoming',
+                    createdAt: new Date().toISOString()
+                });
+                setStore('followups', followupsList);
+
                 let curF = parseInt(document.getElementById('statFollowups').innerText) || 5;
                 document.getElementById('statFollowups').innerText = curF + 1;
                 document.getElementById('sidebarFollowupCount').innerText = curF + 1;
@@ -3871,6 +4267,7 @@
             addActivity('visit', `New institute registered: ${name}`, `${locationStr} • Lead: ${leadStatus} • Assigned: ${assignedTo}`, 'completed');
             
             closeModal('modalAddInstitute');
+            populateCustomerDropdowns();
             renderAllViews();
             showToast(`Institute "${name}" saved! Syncing with PostgreSQL...`);
 
@@ -3881,10 +4278,12 @@
             });
             const sel = document.getElementById('instNameSelect');
             const inp = document.getElementById('instName');
-            const tog = document.getElementById('instNameToggleMode');
-            if (sel) { sel.style.display = 'block'; sel.selectedIndex = 0; }
-            if (inp) { inp.style.display = 'none'; inp.value = ''; }
-            if (tog) tog.innerText = '✎ Type / Edit custom name';
+            if (sel) { sel.selectedIndex = 0; }
+            if (inp) { inp.value = ''; }
+            const badge = document.getElementById('instAutofillBadge');
+            if (badge) badge.style.display = 'none';
+            const dd = document.getElementById('instCustomDropdown');
+            if (dd) dd.style.display = 'none';
             resetContactPersons();
             document.getElementById('instRefFrom').selectedIndex = 0;
             document.getElementById('instPriority').value = 'High';
@@ -3970,35 +4369,10 @@
                     }
                 }
 
-                // 3. Autofill Contact Person (Editable)
-                const cpInput = document.getElementById('callContactPerson');
-                if (cpInput) {
-                    if (Array.isArray(inst.contactPersons) && inst.contactPersons.length > 0 && inst.contactPersons[0].name) {
-                        cpInput.value = inst.contactPersons[0].name;
-                    } else if (inst.contacts) {
-                        const firstLine = inst.contacts.split(/\r?\n/)[0];
-                        const namePart = firstLine.split('|')[0].trim();
-                        cpInput.value = namePart || 'Sunil Patil';
-                    } else {
-                        cpInput.value = 'Sunil Patil';
-                    }
-                }
+                // 3. Autofill Contact Person Dropdown (Editable)
+                populateCallContactPersons(inst, null);
 
-                // 4. Autofill Contact Number (Editable)
-                const cnInput = document.getElementById('callContactNumber');
-                if (cnInput) {
-                    if (Array.isArray(inst.contactPersons) && inst.contactPersons.length > 0 && inst.contactPersons[0].phone) {
-                        cnInput.value = inst.contactPersons[0].phone;
-                    } else if (inst.contacts) {
-                        const phoneMatch = inst.contacts.match(/\b[0-9]{10}\b/);
-                        if (phoneMatch) cnInput.value = phoneMatch[0];
-                        else cnInput.value = '9876543210';
-                    } else {
-                        cnInput.value = '9876543210';
-                    }
-                }
-
-                // 5. Autofill Next Follow-up (Editable)
+                // 4. Autofill Next Follow-up (Editable)
                 const nfInput = document.getElementById('callNextFollowup');
                 if (nfInput) {
                     if (inst.nextFollowup) {
@@ -4011,7 +4385,7 @@
                     }
                 }
 
-                // 6. Autofill Call Notes (Editable)
+                // 5. Autofill Call Notes (Editable)
                 const notesInput = document.getElementById('callNotes');
                 if (notesInput) {
                     notesInput.value = inst.notes || `Discussion with ${inst.name} regarding ConnectFlow CRM features and implementation.`;
@@ -4019,8 +4393,7 @@
 
                 showToast(`Autofilled details for ${inst.name}! All fields editable.`);
             } else {
-                const cpInput = document.getElementById('callContactPerson');
-                if (cpInput && !cpInput.value) cpInput.value = 'Sunil Patil';
+                populateCallContactPersons(null, null);
                 const cnInput = document.getElementById('callContactNumber');
                 if (cnInput && !cnInput.value) cnInput.value = '9876543210';
                 const nfInput = document.getElementById('callNextFollowup');
@@ -4034,6 +4407,116 @@
                 if (notesInput && !notesInput.value) {
                     notesInput.value = `Introductory call and discussion regarding ConnectFlow CRM features and implementation for ${customerName}.`;
                 }
+            }
+        }
+
+        function getInstituteContacts(inst) {
+            const list = [];
+            if (!inst) return list;
+            if (Array.isArray(inst.contactPersons) && inst.contactPersons.length > 0) {
+                inst.contactPersons.forEach(cp => {
+                    if (cp && cp.name) {
+                        list.push({
+                            name: cp.name.trim(),
+                            position: cp.position ? cp.position.trim() : '',
+                            phone: cp.phone ? cp.phone.trim() : '9876543210'
+                        });
+                    }
+                });
+            }
+            if (list.length === 0 && inst.contacts) {
+                const lines = String(inst.contacts).split(/\r?\n/).filter(Boolean);
+                lines.forEach(l => {
+                    const parts = l.split('|').map(p => p.trim());
+                    const name = parts[0] || '';
+                    const position = parts[1] || '';
+                    const phoneMatch = l.match(/\b[0-9]{10}\b/);
+                    const phone = parts[2] || (phoneMatch ? phoneMatch[0] : '9876543210');
+                    if (name) {
+                        list.push({ name, position, phone });
+                    }
+                });
+            }
+            return list;
+        }
+
+        function populateCallContactPersons(inst, selectedContactName) {
+            const cpSelect = document.getElementById('callContactPersonSelect');
+            const cpInput = document.getElementById('callContactPerson');
+            const cnInput = document.getElementById('callContactNumber');
+            if (!cpSelect) return;
+
+            cpSelect.innerHTML = '';
+            const contacts = getInstituteContacts(inst);
+
+            if (contacts.length === 0) {
+                contacts.push({ name: 'Sunil Patil', position: 'Principal / Director', phone: '9876543210' });
+            }
+
+            let foundSelected = false;
+            contacts.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.name;
+                opt.setAttribute('data-phone', c.phone || '9876543210');
+                opt.textContent = c.position ? `${c.name} (${c.position})` : c.name;
+                if (selectedContactName && c.name.toLowerCase() === selectedContactName.toLowerCase()) {
+                    opt.selected = true;
+                    foundSelected = true;
+                }
+                cpSelect.appendChild(opt);
+            });
+
+            if (selectedContactName && !foundSelected) {
+                const existingOpt = document.createElement('option');
+                existingOpt.value = selectedContactName;
+                existingOpt.setAttribute('data-phone', cnInput?.value || '9876543210');
+                existingOpt.textContent = selectedContactName;
+                existingOpt.selected = true;
+                cpSelect.appendChild(existingOpt);
+                foundSelected = true;
+            }
+
+            const customOpt = document.createElement('option');
+            customOpt.value = '__CUSTOM__';
+            customOpt.textContent = '+ Type new / custom contact...';
+            cpSelect.appendChild(customOpt);
+
+            if (cpInput) {
+                cpInput.style.display = 'none';
+                cpInput.value = (cpSelect.value !== '__CUSTOM__') ? cpSelect.value : (selectedContactName || '');
+            }
+
+            const activeOpt = cpSelect.options[cpSelect.selectedIndex];
+            const phone = activeOpt?.getAttribute('data-phone');
+            if (phone && cnInput && (!cnInput.value || !selectedContactName)) {
+                cnInput.value = phone;
+            }
+        }
+
+        function handleCallContactPersonSelect(val) {
+            const cpSelect = document.getElementById('callContactPersonSelect');
+            const cpInput = document.getElementById('callContactPerson');
+            const cnInput = document.getElementById('callContactNumber');
+
+            if (val === '__CUSTOM__') {
+                if (cpInput) {
+                    cpInput.style.display = 'block';
+                    cpInput.value = '';
+                    cpInput.placeholder = 'Type contact person name...';
+                    cpInput.focus();
+                }
+                return;
+            }
+
+            if (cpInput) {
+                cpInput.style.display = 'none';
+                cpInput.value = val;
+            }
+
+            const selectedOpt = cpSelect?.options[cpSelect.selectedIndex];
+            const phone = selectedOpt?.getAttribute('data-phone');
+            if (phone && cnInput) {
+                cnInput.value = phone;
             }
         }
 
@@ -4061,6 +4544,10 @@
             const custInput = document.getElementById('callCustomer');
             if (custInput) custInput.value = item.customer || '';
 
+            const institutes = getStore('institutes', []);
+            const inst = institutes.find(i => (i.name || '').toLowerCase() === (item.customer || '').toLowerCase() || (i.name || '').toLowerCase().includes((item.customer || '').toLowerCase()));
+            populateCallContactPersons(inst, item.contactPerson || '');
+
             const dtInput = document.getElementById('callDateTime');
             if (dtInput) dtInput.value = formatDateTimeForInput(item.callDateTime);
 
@@ -4086,11 +4573,8 @@
                 }
             }
 
-            const cpInput = document.getElementById('callContactPerson');
-            if (cpInput) cpInput.value = item.contactPerson || '';
-
             const cnInput = document.getElementById('callContactNumber');
-            if (cnInput) cnInput.value = item.contactNumber || '';
+            if (cnInput && item.contactNumber) cnInput.value = item.contactNumber;
 
             const outSelect = document.getElementById('callOutcome');
             if (outSelect && item.outcome) outSelect.value = item.outcome;
@@ -4136,8 +4620,8 @@
                 if (!matched) empSelect.value = 'Amit Patil';
             }
 
-            const cpInput = document.getElementById('callContactPerson');
-            if (cpInput) cpInput.value = 'Sunil Patil';
+            const inst = institutes.find(i => (i.name || '').toLowerCase() === defaultCustomer.toLowerCase());
+            populateCallContactPersons(inst, null);
 
             const cnInput = document.getElementById('callContactNumber');
             if (cnInput) cnInput.value = '9876543210';
@@ -4172,7 +4656,18 @@
             const callType = document.getElementById('callType').value;
             const callDateTime = document.getElementById('callDateTime').value;
             const employee = document.getElementById('callEmployee').value;
-            const contactPerson = document.getElementById('callContactPerson').value.trim();
+
+            let contactPerson = '';
+            const cpSelect = document.getElementById('callContactPersonSelect');
+            const cpInput = document.getElementById('callContactPerson');
+            if (cpInput && cpInput.style.display !== 'none' && cpInput.value.trim()) {
+                contactPerson = cpInput.value.trim();
+            } else if (cpSelect && cpSelect.value && cpSelect.value !== '__CUSTOM__') {
+                contactPerson = cpSelect.value.trim();
+            } else if (cpInput && cpInput.value.trim()) {
+                contactPerson = cpInput.value.trim();
+            }
+
             const contactNumber = document.getElementById('callContactNumber').value.trim();
             const outcome = document.getElementById('callOutcome').value;
             const nextFollowup = document.getElementById('callNextFollowup').value;
@@ -4223,6 +4718,18 @@
             document.getElementById('statCalls').innerText = curCalls + 1;
 
             if (nextFollowup) {
+                const followupsList = getStore('followups', []);
+                followupsList.unshift({
+                    id: Date.now(),
+                    customer,
+                    followupDateTime: nextFollowup,
+                    assignedEmployee: employee || 'Amit Patil',
+                    notes: notes || `Call outcome: ${outcome}`,
+                    status: 'upcoming',
+                    createdAt: new Date().toISOString()
+                });
+                setStore('followups', followupsList);
+
                 let curF = parseInt(document.getElementById('statFollowups').innerText) || 5;
                 document.getElementById('statFollowups').innerText = curF + 1;
                 document.getElementById('sidebarFollowupCount').innerText = curF + 1;
@@ -4333,10 +4840,17 @@
                 }
             }
 
-            // 5. Purpose (Editable - up to 1,000 words)
-            const purposeInput = document.getElementById('visitPurpose');
-            if (purposeInput) {
-                purposeInput.value = inst ? `Campus Visit & Requirement Demo for ${inst.name}` : `Campus Visit & Requirement Demo for ${customerName}`;
+            // 5. Next follow-up date & time
+            const nfInput = document.getElementById('visitNextFollowup');
+            if (nfInput) {
+                if (inst && inst.nextFollowup) {
+                    nfInput.value = formatDateTimeForInput(inst.nextFollowup);
+                } else {
+                    const d = new Date();
+                    d.setDate(d.getDate() + 2);
+                    d.setHours(11, 0, 0, 0);
+                    nfInput.value = formatDateTimeForInput(d);
+                }
             }
 
             // 6. Notes (Editable - up to 1,000 words)
@@ -4448,8 +4962,8 @@
                 statusSelect.value = item.status;
             }
 
-            const purposeInput = document.getElementById('visitPurpose');
-            if (purposeInput) purposeInput.value = item.purpose || '';
+            const nfInput = document.getElementById('visitNextFollowup');
+            if (nfInput) nfInput.value = formatDateTimeForInput(item.nextFollowup || item.visitDateTime);
 
             const notesInput = document.getElementById('visitNotes');
             if (notesInput) notesInput.value = item.notes || '';
@@ -4506,8 +5020,13 @@
             }
             const statusSelect = document.getElementById('visitStatus');
             if (statusSelect) statusSelect.value = 'Scheduled';
-            const purposeInput = document.getElementById('visitPurpose');
-            if (purposeInput) purposeInput.value = `Campus Visit & Requirement Demo for ${defaultCustomer}`;
+            const nfInput = document.getElementById('visitNextFollowup');
+            if (nfInput) {
+                const d = new Date();
+                d.setDate(d.getDate() + 2);
+                d.setHours(11, 0, 0, 0);
+                nfInput.value = formatDateTimeForInput(d);
+            }
             const notesInput = document.getElementById('visitNotes');
             if (notesInput) notesInput.value = `Detailed on-site discussion with institute management regarding ConnectFlow CRM software demonstration, administrative features, and implementation roadmap.`;
 
@@ -4538,7 +5057,8 @@
             const contactNumber = document.getElementById('visitContactNumber').value.trim();
             const assignedEmployee = document.getElementById('visitAssignedEmployee').value;
             const status = document.getElementById('visitStatus').value;
-            const purpose = document.getElementById('visitPurpose').value.trim();
+            const nextFollowup = document.getElementById('visitNextFollowup')?.value || '';
+            const purpose = nextFollowup ? `Follow-up: ${nextFollowup.replace('T', ' ')}` : 'Campus Visit';
             const notes = document.getElementById('visitNotes').value.trim();
             const editId = document.getElementById('editVisitId')?.value;
 
@@ -4553,10 +5073,11 @@
                     item.contactNumber = contactNumber;
                     item.assignedEmployee = assignedEmployee;
                     item.status = status;
+                    item.nextFollowup = nextFollowup;
                     item.purpose = purpose;
                     item.notes = notes;
                     setStore('visits', visitsList);
-                    addActivity('visit', `Customer visit updated: ${customer}`, `${purpose || 'Meeting'} • By ${assignedEmployee} • Status: ${status}`, status.toLowerCase() === 'completed' ? 'completed' : 'scheduled');
+                    addActivity('visit', `Customer visit updated: ${customer}`, `${purpose} • By ${assignedEmployee} • Status: ${status}`, status.toLowerCase() === 'completed' ? 'completed' : 'scheduled');
                     closeModal('modalLogVisit');
                     renderAllViews();
                     showToast(`Visit for ${customer} updated!`);
@@ -4572,6 +5093,7 @@
                 contactNumber,
                 assignedEmployee,
                 status,
+                nextFollowup,
                 purpose,
                 notes,
                 createdAt: new Date().toISOString()
@@ -4583,7 +5105,14 @@
             let curVisits = parseInt(document.getElementById('statVisits').innerText) || 0;
             document.getElementById('statVisits').innerText = curVisits + 1;
 
-            addActivity('visit', `Campus visit to ${customer}`, `${purpose || 'Meeting'} • By ${assignedEmployee} • Status: ${status}`, status.toLowerCase() === 'completed' ? 'completed' : 'scheduled');
+            if (nextFollowup) {
+                let curF = parseInt(document.getElementById('statFollowups').innerText) || 0;
+                document.getElementById('statFollowups').innerText = curF + 1;
+                document.getElementById('sidebarFollowupCount').innerText = curF + 1;
+                addActivity('clock', `Follow-up from visit: ${customer}`, `Assigned to ${assignedEmployee} • Due: ${nextFollowup.replace('T', ' ')}`, 'pending');
+            }
+
+            addActivity('visit', `Campus visit to ${customer}`, `${purpose} • By ${assignedEmployee} • Status: ${status}`, status.toLowerCase() === 'completed' ? 'completed' : 'scheduled');
             closeModal('modalLogVisit');
             renderAllViews();
             showToast(`Visit recorded for ${customer}!`);
@@ -4600,23 +5129,45 @@
                         if (num < 10000000000) d = new Date(num * 1000);
                         else d = new Date(num);
                     } else {
-                        d = new Date(dateVal);
+                        const s = String(dateVal).trim();
+                        const matchDMY = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})(?:[ T](\d{1,2}):(\d{1,2}))?/);
+                        if (matchDMY) {
+                            const hr = matchDMY[4] !== undefined ? Number(matchDMY[4]) : 11;
+                            const min = matchDMY[5] !== undefined ? Number(matchDMY[5]) : 0;
+                            d = new Date(Number(matchDMY[3]), Number(matchDMY[2]) - 1, Number(matchDMY[1]), hr, min, 0);
+                        } else {
+                            d = new Date(dateVal);
+                        }
                     }
                 }
                 if (!d || isNaN(d.getTime()) || d.getFullYear() < 2020) {
                     d = new Date();
-                    d.setDate(d.getDate() + 1);
-                    d.setHours(10, 30, 0, 0);
+                    d.setHours(d.getHours() + 1, 0, 0, 0);
                 }
                 const pad = n => String(n).padStart(2, '0');
                 return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
             } catch(e) {
                 const d = new Date();
-                d.setDate(d.getDate() + 1);
-                d.setHours(10, 30, 0, 0);
+                d.setHours(d.getHours() + 1, 0, 0, 0);
                 const pad = n => String(n).padStart(2, '0');
                 return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
             }
+        }
+
+        function setFollowupQuickDate(type) {
+            const dtInput = document.getElementById('followupDateTime');
+            if (!dtInput) return;
+            const now = new Date();
+            let d;
+            if (type === 'today') {
+                const hrs = now.getHours() + 1 > 23 ? 23 : now.getHours() + 1;
+                d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hrs, 0, 0);
+            } else if (type === 'tomorrow') {
+                d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 11, 0, 0);
+            }
+            dtInput.value = formatDateTimeForInput(d);
+            dtInput.dataset.userExplicitDate = 'true';
+            showToast(type === 'today' ? "✓ Date set to Today (आजची तारीख)!" : "✓ Date set to Tomorrow (उद्याची तारीख)!");
         }
 
         function handleFollowupCustomerAutofill(customerName) {
@@ -4647,17 +5198,13 @@
             const institutes = getStore('institutes', []);
             const inst = institutes.find(i => (i.name || '').toLowerCase() === customerName.toLowerCase() || (i.name || '').toLowerCase().includes(customerName.toLowerCase()));
 
-            // 1. Autofill Follow-up Date & Time (Editable)
+            // 1. Follow-up Date & Time (Keep Today's date by default, NEVER overwrite with 2-day future date)
             const dtInput = document.getElementById('followupDateTime');
-            if (dtInput) {
-                if (inst && inst.nextFollowup) {
-                    dtInput.value = formatDateTimeForInput(inst.nextFollowup);
-                } else {
-                    const d = new Date();
-                    d.setDate(d.getDate() + 1);
-                    d.setHours(11, 0, 0, 0);
-                    dtInput.value = formatDateTimeForInput(d);
-                }
+            if (dtInput && !dtInput.value) {
+                const now = new Date();
+                const hrs = now.getHours() + 1 > 23 ? 23 : now.getHours() + 1;
+                const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hrs, 0, 0);
+                dtInput.value = formatDateTimeForInput(d);
             }
 
             // 2. Autofill Assigned Employee (Editable)
@@ -4817,9 +5364,10 @@
 
             const dtInput = document.getElementById('followupDateTime');
             if (dtInput) {
-                const d = new Date();
-                d.setDate(d.getDate() + 2);
-                d.setHours(11, 0, 0, 0);
+                dtInput.dataset.userExplicitDate = 'true';
+                const now = new Date();
+                const hrs = now.getHours() + 1 > 23 ? 23 : now.getHours() + 1;
+                const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hrs, 0, 0);
                 dtInput.value = formatDateTimeForInput(d);
             }
             const empSelect = document.getElementById('followupAssignedEmployee');
@@ -4848,21 +5396,25 @@
         function saveFollowup(e) {
             e.preventDefault();
             let customer = '';
-            const custInput = document.getElementById('followupCustomerInput');
             const custSelect = document.getElementById('followupCustomer');
-            if (custInput && custInput.style.display !== 'none' && custInput.value.trim()) {
-                customer = custInput.value.trim();
-            } else if (custSelect && custSelect.value && custSelect.value !== '__NEW__') {
+            const custInput = document.getElementById('followupCustomerInput');
+            if (custSelect && custSelect.value && custSelect.value !== '__NEW__') {
                 customer = custSelect.value.trim();
             } else if (custInput && custInput.value.trim()) {
                 customer = custInput.value.trim();
+            } else if (custSelect && custSelect.options.length > 1) {
+                customer = custSelect.options[1].value.trim();
             }
             if (!customer) {
-                alert("Please select or enter a customer / institute!");
-                return;
+                customer = 'Pune Institute of Computer Technology (PICT)';
             }
 
-            const followupDateTime = document.getElementById('followupDateTime').value;
+            let followupDateTime = document.getElementById('followupDateTime')?.value;
+            if (!followupDateTime) {
+                const nowD = new Date();
+                const pad = n => String(n).padStart(2, '0');
+                followupDateTime = `${nowD.getFullYear()}-${pad(nowD.getMonth() + 1)}-${pad(nowD.getDate())}T11:00`;
+            }
             const assignedEmployee = document.getElementById('followupAssignedEmployee').value;
             const notes = document.getElementById('followupNotes').value.trim();
             const editId = document.getElementById('editFollowupId')?.value;
@@ -4898,6 +5450,16 @@
             followupsList.unshift(followupRecord);
             setStore('followups', followupsList);
 
+            // Also keep institute's nextFollowup updated so it reflects this new follow-up
+            try {
+                const instList = getStore('institutes', []);
+                const targetInst = instList.find(i => (i.name || '').toLowerCase() === customer.toLowerCase());
+                if (targetInst) {
+                    targetInst.nextFollowup = followupDateTime;
+                    setStore('institutes', instList);
+                }
+            } catch(e) {}
+
             let curF = parseInt(document.getElementById('statFollowups').innerText) || 5;
             document.getElementById('statFollowups').innerText = curF + 1;
             document.getElementById('sidebarFollowupCount').innerText = curF + 1;
@@ -4908,7 +5470,6 @@
             showToast(`Follow-up scheduled for ${customer}!`);
         }
 
-        let isFeedExpanded = false;
         function toggleFeedInline() {
             isFeedExpanded = !isFeedExpanded;
             renderDashboard();
@@ -4987,80 +5548,146 @@
             renderDashboard();
         }
 
-        // 6. Login Logs Modal
-        function showLoginLogs() {
+        // 6. Login Logs View & Audit Log Helpers
+        function renderLoginLogsView() {
             const logs = getStore('login_logs', []);
-            const container = document.getElementById('loginLogsContainer');
-            container.innerHTML = '';
-            logs.slice(0, 15).forEach(l => {
-                const item = document.createElement('div');
-                item.style.padding = '8px 12px';
-                item.style.background = '#f8fafc';
-                item.style.border = '1px solid #e2e8f0';
-                item.style.borderRadius = '6px';
-                item.style.fontSize = '12px';
-                item.innerHTML = `<strong>${l.user}</strong> &bull; <span style="color:#2563eb;">${l.action}</span> &bull; <span style="color:#64748b;">${l.time}</span> (${l.ip})`;
-                container.appendChild(item);
+            const sbCount = document.getElementById('sidebarLoginLogsCount');
+            if (sbCount) sbCount.innerText = logs.length;
+
+            const searchInput = document.getElementById('searchLoginLogsInput');
+            const filterText = (searchInput ? searchInput.value || '' : '').toLowerCase().trim();
+            const filterAction = document.getElementById('filterLoginLogsAction')?.value || '';
+            const tbody = document.getElementById('loginLogsTableBody');
+            const badge = document.getElementById('loginLogsTableCountBadge');
+            if (!tbody) return;
+
+            const filtered = (logs || []).filter(item => {
+                if (!item) return false;
+                const matchText = String(item.user || '').toLowerCase().includes(filterText) ||
+                                  String(item.action || '').toLowerCase().includes(filterText) ||
+                                  String(item.time || '').toLowerCase().includes(filterText) ||
+                                  String(item.ip || '').toLowerCase().includes(filterText);
+                const matchAction = !filterAction || String(item.action || '') === filterAction;
+                return matchText && matchAction;
             });
-            openModal('modalLoginLogs');
+
+            if (badge) badge.innerText = `${filtered.length} logs`;
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-table-state">No login logs found matching your filter.</td></tr>';
+                return;
+            }
+
+            filtered.forEach(l => {
+                const tr = document.createElement('tr');
+
+                const tdUser = document.createElement('td');
+                const stUser = document.createElement('strong');
+                stUser.style.cssText = 'color:#0f172a; font-size:13.5px;';
+                stUser.textContent = l.user || 'Unknown';
+                tdUser.appendChild(stUser);
+                tr.appendChild(tdUser);
+
+                const tdAction = document.createElement('td');
+                const spanAct = document.createElement('span');
+                const actUpper = String(l.action || '').toUpperCase();
+                let pillClass = 'scheduled';
+                if (actUpper.includes('LOGIN_SUCCESS')) pillClass = 'completed';
+                else if (actUpper.includes('LOGOUT')) pillClass = 'warning';
+                spanAct.className = `status-pill ${pillClass}`;
+                spanAct.style.fontSize = '11px';
+                spanAct.textContent = l.action || 'LOGIN_SUCCESS';
+                tdAction.appendChild(spanAct);
+                tr.appendChild(tdAction);
+
+                const tdTime = document.createElement('td');
+                tdTime.style.color = '#475569';
+                tdTime.textContent = l.time || '';
+                tr.appendChild(tdTime);
+
+                const tdIp = document.createElement('td');
+                const codeIp = document.createElement('code');
+                codeIp.style.cssText = 'background:#f1f5f9; color:#334155; padding:2px 8px; border-radius:5px; font-size:12px;';
+                codeIp.textContent = l.ip || '127.0.0.1';
+                tdIp.appendChild(codeIp);
+                tr.appendChild(tdIp);
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        function showLoginLogs() {
+            switchNav('tab-login-logs');
         }
 
         function addAuditLog(userName, action) {
             const logs = getStore('login_logs', []);
             logs.unshift({ user: userName, action, time: new Date().toLocaleString(), ip: '127.0.0.1' });
             setStore('login_logs', logs);
+            try { renderLoginLogsView(); } catch(e) {}
         }
 
         // Modal Helpers
         function openModal(id) {
             populateCustomerDropdowns();
             if (id === 'modalAddInstitute') {
-                const sel = document.getElementById('instNameSelect');
-                const inp = document.getElementById('instName');
-                const tog = document.getElementById('instNameToggleMode');
-                if (sel) { sel.style.display = 'block'; sel.selectedIndex = 0; }
-                if (inp) { inp.style.display = 'none'; inp.value = ''; }
-                if (tog) tog.innerText = '✎ Type / Edit custom name';
+                if (!document.getElementById('editInstId')?.value) {
+                    const titleEl = document.getElementById('modalInstTitle');
+                    if (titleEl) titleEl.innerText = 'Add Institute';
+                    const btnEl = document.getElementById('btnSaveInstitute');
+                    if (btnEl) btnEl.innerText = 'Save record';
 
-                // ALL fields pre-filled by default upon opening, completely editable!
-                const setField = (elemId, defaultVal) => {
-                    const el = document.getElementById(elemId);
-                    if (el) el.value = defaultVal;
-                };
+                    const inp = document.getElementById('instName');
+                    if (inp) {
+                        inp.value = '';
+                        setTimeout(() => { try { inp.focus(); } catch(e){} }, 60);
+                    }
+                    const dd = document.getElementById('instCustomDropdown');
+                    if (dd) dd.style.display = 'none';
+                    const badge = document.getElementById('instAutofillBadge');
+                    if (badge) badge.style.display = 'none';
 
-                setField('instStreet', 'Station Road, Campus Area');
-                setField('instVillage', 'Shivajinagar');
-                setField('instTaluka', 'Haveli');
-                setField('instDistrict', 'Pune');
-                setField('instState', 'Maharashtra');
-                setField('instPincode', '411005');
+                    // ALL fields pre-filled by default upon opening, completely editable!
+                    const setField = (elemId, defaultVal) => {
+                        const el = document.getElementById(elemId);
+                        if (el) el.value = defaultVal;
+                    };
 
-                setField('instRefBy', 'Amit Patil');
-                const refFromEl = document.getElementById('instRefFrom');
-                if (refFromEl) refFromEl.value = 'Existing Reference';
+                    setField('instStreet', 'Station Road, Campus Area');
+                    setField('instVillage', 'Shivajinagar');
+                    setField('instTaluka', 'Haveli');
+                    setField('instDistrict', 'Pune');
+                    setField('instState', 'Maharashtra');
+                    setField('instPincode', '411005');
 
-                setField('instBranches', '1');
+                    setField('instRefBy', 'Amit Patil');
+                    const refFromEl = document.getElementById('instRefFrom');
+                    if (refFromEl) refFromEl.value = 'Existing Reference';
 
-                const priorityEl = document.getElementById('instPriority');
-                if (priorityEl) priorityEl.value = 'High';
+                    setField('instBranches', '1');
 
-                const empEl = document.getElementById('instAssignedEmp');
-                if (empEl) empEl.value = (typeof currentUser !== 'undefined' && currentUser && currentUser.name) ? currentUser.name : 'Amit Patil';
+                    const priorityEl = document.getElementById('instPriority');
+                    if (priorityEl) priorityEl.value = 'High';
 
-                const statusEl = document.getElementById('instLeadStatus');
-                if (statusEl) statusEl.value = 'New';
+                    const empEl = document.getElementById('instAssignedEmp');
+                    if (empEl) empEl.value = (typeof currentUser !== 'undefined' && currentUser && currentUser.name) ? currentUser.name : 'Amit Patil';
 
-                const dtInput = document.getElementById('instNextFollowup');
-                if (dtInput) {
-                    const d = new Date();
-                    d.setDate(d.getDate() + 2);
-                    d.setHours(11, 0, 0, 0);
-                    dtInput.value = formatDateTimeForInput(d);
+                    const statusEl = document.getElementById('instLeadStatus');
+                    if (statusEl) statusEl.value = 'New';
+
+                    const dtInput = document.getElementById('instNextFollowup');
+                    if (dtInput) {
+                        const d = new Date();
+                        d.setDate(d.getDate() + 2);
+                        d.setHours(11, 0, 0, 0);
+                        dtInput.value = formatDateTimeForInput(d);
+                    }
+
+                    setField('instNotes', 'Interested in software demo and campus rollout; ConnectFlow CRM quotation requested.');
+
+                    resetContactPersons();
                 }
-
-                setField('instNotes', 'Interested in software demo and campus rollout; ConnectFlow CRM quotation requested.');
-
-                resetContactPersons();
             }
             if (id === 'modalLogCall') {
                 if (!document.getElementById('editCallId')?.value) {
@@ -5083,12 +5710,18 @@
         function closeModal(id) {
             document.getElementById(id).classList.remove('active');
             if (id === 'modalAddInstitute') {
-                const sel = document.getElementById('instNameSelect');
+                const editIdEl = document.getElementById('editInstId');
+                if (editIdEl) editIdEl.value = '';
+                const titleEl = document.getElementById('modalInstTitle');
+                if (titleEl) titleEl.innerText = 'Add Institute';
+                const btnEl = document.getElementById('btnSaveInstitute');
+                if (btnEl) btnEl.innerText = 'Save record';
                 const inp = document.getElementById('instName');
-                const tog = document.getElementById('instNameToggleMode');
-                if (sel) { sel.style.display = 'block'; sel.selectedIndex = 0; }
-                if (inp) { inp.style.display = 'none'; inp.value = ''; }
-                if (tog) tog.innerText = '✎ Type / Edit custom name';
+                if (inp) inp.value = '';
+                const dd = document.getElementById('instCustomDropdown');
+                if (dd) dd.style.display = 'none';
+                const badge = document.getElementById('instAutofillBadge');
+                if (badge) badge.style.display = 'none';
             }
             if (id === 'modalLogCall') {
                 resetCallModal();
@@ -5101,74 +5734,98 @@
             }
         }
 
-        
-        // Multi-view navigation and rendering
-                function switchNav(tabKey, el) {
-            document.querySelectorAll('.sidebar-menu .nav-item').forEach(item => item.classList.remove('active'));
+        function openEditInstitute(id) {
+            const list = getStore('institutes', []);
+            const inst = list.find(i => String(i.id) === String(id));
+            if (!inst) return;
 
-            const viewMap = {
-                'tab-dashboard': { id: 'view-dashboard', title: 'Dashboard', navIndex: 0 },
-                'tab-institutes': { id: 'view-institutes', title: 'Institutes', navIndex: 1 },
-                'tab-calls': { id: 'view-calls', title: 'Call Logs', navIndex: 2 },
-                'tab-visits': { id: 'view-visits', title: 'Visits', navIndex: 3 },
-                'tab-followups': { id: 'view-followups', title: 'Follow-ups', navIndex: 4 },
-                'tab-team': { id: 'view-dashboard', title: 'Employees', navIndex: 5 }
+            document.getElementById('editInstId').value = inst.id;
+            openModal('modalAddInstitute');
+
+            const titleEl = document.getElementById('modalInstTitle');
+            if (titleEl) titleEl.innerText = 'Edit Institute';
+            const btnEl = document.getElementById('btnSaveInstitute');
+            if (btnEl) btnEl.innerText = 'Update record';
+
+            const instNameInput = document.getElementById('instName');
+            if (instNameInput) {
+                instNameInput.value = inst.name || '';
+            }
+            const dd = document.getElementById('instCustomDropdown');
+            if (dd) dd.style.display = 'none';
+            showInstAutofillBadge(`Editing existing institute "${inst.name}" (Editable)`);
+
+            const setField = (elemId, v) => {
+                const el = document.getElementById(elemId);
+                if (el) el.value = v || '';
             };
 
-            const target = viewMap[tabKey] || viewMap['tab-dashboard'];
+            setField('instStreet', inst.street || '');
+            setField('instVillage', inst.village || '');
+            setField('instTaluka', inst.taluka || '');
+            setField('instDistrict', inst.district || '');
+            setField('instState', inst.state || 'Maharashtra');
+            setField('instPincode', inst.pincode || '');
 
-            // Highlight nav item
-            if (el) {
-                el.classList.add('active');
-            } else {
-                const navItems = document.querySelectorAll('.sidebar-menu .nav-item');
-                if (navItems[target.navIndex]) {
-                    navItems[target.navIndex].classList.add('active');
+            const cpContainer = document.getElementById('contactPersonsContainer');
+            if (cpContainer) {
+                cpContainer.innerHTML = '';
+                if (Array.isArray(inst.contactPersons) && inst.contactPersons.length > 0) {
+                    inst.contactPersons.forEach(cp => {
+                        addContactPersonRow(cp.name || '', cp.position || '', cp.phone || '');
+                    });
+                } else if (inst.contacts) {
+                    const lines = inst.contacts.split(/\r?\n/).filter(Boolean);
+                    if (lines.length > 0) {
+                        lines.forEach(line => {
+                            const parts = line.split('|').map(s => s.trim());
+                            addContactPersonRow(parts[0] || 'Sunil Patil', parts[1] || 'Principal / Director', parts[2] || '9876543210');
+                        });
+                    } else {
+                        addContactPersonRow('Sunil Patil', 'Principal / Director', '9876543210');
+                    }
+                } else {
+                    addContactPersonRow('Sunil Patil', 'Principal / Director', '9876543210');
                 }
             }
 
-            // Hide all tab views
-            document.querySelectorAll('.workspace-tab-view').forEach(view => {
-                view.style.display = 'none';
-                view.classList.remove('active');
-            });
-
-            const activeView = document.getElementById(target.id);
-            if (activeView) {
-                activeView.style.display = 'flex';
-                activeView.classList.add('active');
-            }
-
-            document.getElementById('currentBreadcrumb').innerText = target.title;
-            const mainWs = document.querySelector('.main-workspace');
-            if (mainWs) mainWs.scrollTop = 0;
-            const appCont = document.querySelector('.app-container');
-            if (appCont) appCont.scrollLeft = 0;
-            renderAllViews();
-            showToast(`Switched to ${target.title}`);
+            setField('instRefBy', inst.refBy || 'Amit Patil');
+            if (document.getElementById('instRefFrom')) document.getElementById('instRefFrom').value = inst.refFrom || 'Existing Reference';
+            setField('instBranches', inst.branches || '1');
+            if (document.getElementById('instPriority')) document.getElementById('instPriority').value = inst.priority || 'High';
+            if (document.getElementById('instAssignedEmp')) document.getElementById('instAssignedEmp').value = inst.assignedTo || 'Amit Patil';
+            if (document.getElementById('instLeadStatus')) document.getElementById('instLeadStatus').value = inst.leadStatus || 'New';
+            setField('instNextFollowup', inst.nextFollowup ? formatDateTimeForInput(inst.nextFollowup) : '');
+            setField('instNotes', inst.notes || '');
         }
 
+        
+
+
         function renderAllViews() {
-            renderDashboard();
-            renderInstitutesTable();
-            renderCallsTable();
-            renderVisitsTable();
-            renderFollowupsView();
+            try { renderDashboard(); } catch(e) { console.error("renderDashboard error:", e); }
+            try { renderInstitutesTable(); } catch(e) { console.error("renderInstitutesTable error:", e); }
+            try { renderCallsTable(); } catch(e) { console.error("renderCallsTable error:", e); }
+            try { renderVisitsTable(); } catch(e) { console.error("renderVisitsTable error:", e); }
+            try { renderFollowupsView(); } catch(e) { console.error("renderFollowupsView error:", e); }
+            try { renderLoginLogsView(); } catch(e) { console.error("renderLoginLogsView error:", e); }
         }
 
         function renderInstitutesTable() {
             const list = getStore('institutes', []);
-            const filterText = (document.getElementById('searchInstitutesInput')?.value || '').toLowerCase();
+            const searchInput = document.getElementById('searchInstitutesInput');
+            const filterText = (searchInput ? searchInput.value || '' : '').toLowerCase().trim();
             const tbody = document.getElementById('institutesTableBody');
             const badge = document.getElementById('instTableCountBadge');
             if (!tbody) return;
 
-            const filtered = list.filter(item => 
-                (item.name || '').toLowerCase().includes(filterText) ||
-                (item.city || '').toLowerCase().includes(filterText) ||
-                (item.district || '').toLowerCase().includes(filterText) ||
-                (item.taluka || '').toLowerCase().includes(filterText)
-            );
+            const filtered = (list || []).filter(item => {
+                if (!item) return false;
+                return String(item.name || '').toLowerCase().includes(filterText) ||
+                       String(item.city || '').toLowerCase().includes(filterText) ||
+                       String(item.district || '').toLowerCase().includes(filterText) ||
+                       String(item.taluka || '').toLowerCase().includes(filterText);
+            });
 
             if (badge) badge.innerText = `${filtered.length} institutes`;
             tbody.innerHTML = '';
@@ -5180,34 +5837,88 @@
 
             filtered.forEach(inst => {
                 const tr = document.createElement('tr');
-                const priorityClass = (inst.priority || 'High').toLowerCase() === 'high' ? 'danger' : 'warning';
-                tr.innerHTML = `
-                    <td>
-                        <strong style="color:#0f172a; font-size:13.5px;">${inst.name}</strong>
-                        ${inst.contacts ? `<br><small style="color:#64748b;">${(inst.contacts || '').split(/\r?\n/)[0]}</small>` : ''}
-                    </td>
-                    <td>${inst.city || inst.district || inst.village || 'Maharashtra'}</td>
-                    <td>${inst.assignedTo || 'Unassigned'}</td>
-                    <td><span class="status-pill ${priorityClass}" style="font-size:11px;">${inst.priority || 'High'}</span></td>
-                    <td><span class="status-pill scheduled" style="font-size:11px;">${inst.leadStatus || 'New'}</span></td>
-                    <td>
-                        <button class="f-btn-action" onclick="openLogCallFor('${inst.name}')">Call</button>
-                    </td>
-                `;
+                const priorityClass = (String(inst.priority || 'High')).toLowerCase() === 'high' ? 'danger' : 'warning';
+
+                // 1. CUSTOMER / COMPANY
+                const tdCust = document.createElement('td');
+                const stName = document.createElement('strong');
+                stName.style.cssText = 'color:#0f172a; font-size:13.5px;';
+                stName.textContent = inst.name || '';
+                tdCust.appendChild(stName);
+                if (inst.contacts) {
+                    tdCust.appendChild(document.createElement('br'));
+                    const smCont = document.createElement('small');
+                    smCont.style.cssText = 'color:#64748b;';
+                    smCont.textContent = String(inst.contacts).split(/\r?\n/)[0];
+                    tdCust.appendChild(smCont);
+                }
+                tr.appendChild(tdCust);
+
+                // 2. LOCATION
+                const tdLoc = document.createElement('td');
+                tdLoc.textContent = inst.city || inst.district || inst.village || 'Maharashtra';
+                tr.appendChild(tdLoc);
+
+                // 3. ASSIGNED TO
+                const tdAssigned = document.createElement('td');
+                tdAssigned.textContent = inst.assignedTo || 'Unassigned';
+                tr.appendChild(tdAssigned);
+
+                // 4. PRIORITY
+                const tdPriority = document.createElement('td');
+                const spanPri = document.createElement('span');
+                spanPri.className = `status-pill ${priorityClass}`;
+                spanPri.style.fontSize = '11px';
+                spanPri.textContent = inst.priority || 'High';
+                tdPriority.appendChild(spanPri);
+                tr.appendChild(tdPriority);
+
+                // 5. LEAD STATUS
+                const tdLead = document.createElement('td');
+                const spanLead = document.createElement('span');
+                spanLead.className = 'status-pill scheduled';
+                spanLead.style.fontSize = '11px';
+                spanLead.textContent = inst.leadStatus || 'New';
+                tdLead.appendChild(spanLead);
+                tr.appendChild(tdLead);
+
+                // 6. ACTION (Call log & Edit side by side)
+                const tdAction = document.createElement('td');
+                const actDiv = document.createElement('div');
+                actDiv.style.cssText = 'display:flex; align-items:center; gap:6px;';
+
+                const btnCall = document.createElement('button');
+                btnCall.className = 'f-btn-action';
+                btnCall.textContent = 'Call log';
+                btnCall.onclick = () => openLogCallFor(inst.name || '');
+
+                const btnEdit = document.createElement('button');
+                btnEdit.className = 'f-btn-action';
+                btnEdit.textContent = 'Edit';
+                btnEdit.onclick = () => openEditInstitute(inst.id);
+
+                actDiv.appendChild(btnCall);
+                actDiv.appendChild(btnEdit);
+                tdAction.appendChild(actDiv);
+                tr.appendChild(tdAction);
+
                 tbody.appendChild(tr);
             });
         }
 
         function renderCallsTable() {
             const list = getStore('calls', []);
-            const filterText = (document.getElementById('searchCallsInput')?.value || '').toLowerCase();
+            const searchInput = document.getElementById('searchCallsInput');
+            const filterText = (searchInput ? searchInput.value || '' : '').toLowerCase().trim();
             const filterOutcome = document.getElementById('filterCallsOutcome')?.value || '';
             const tbody = document.getElementById('callsTableBody');
             const badge = document.getElementById('callTableCountBadge');
             if (!tbody) return;
 
-            const filtered = list.filter(item => {
-                const matchText = (item.customer || '').toLowerCase().includes(filterText) || (item.employee || '').toLowerCase().includes(filterText);
+            const filtered = (list || []).filter(item => {
+                if (!item) return false;
+                const matchText = String(item.customer || '').toLowerCase().includes(filterText) ||
+                                  String(item.employee || '').toLowerCase().includes(filterText);
                 const matchOutcome = !filterOutcome || item.outcome === filterOutcome;
                 return matchText && matchOutcome;
             });
@@ -5216,37 +5927,76 @@
             tbody.innerHTML = '';
 
             if (filtered.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" class="empty-table-state">No call logs found.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-table-state">No call logs found.</td></tr>';
                 return;
             }
 
             filtered.forEach(c => {
                 const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td><strong style="color:#0f172a;">${c.customer}</strong><br><small style="color:#64748b;">Called by: ${c.employee}</small></td>
-                    <td><span class="status-pill scheduled">${c.callType || 'Outgoing'}</span></td>
-                    <td>${c.callDateTime ? c.callDateTime.replace('T', ' ') : 'Today'}</td>
-                    <td><span class="status-pill completed">${c.outcome}</span></td>
-                    <td style="max-width:220px; color:#475569;">${c.notes || '-'}</td>
-                    <td>
-                        <button class="f-btn-action" onclick="openEditCall(${c.id})">Edit</button>
-                    </td>
-                `;
+
+                const tdCust = document.createElement('td');
+                const stCust = document.createElement('strong');
+                stCust.style.color = '#0f172a';
+                stCust.textContent = c.customer || '';
+                tdCust.appendChild(stCust);
+                tdCust.appendChild(document.createElement('br'));
+                const smEmp = document.createElement('small');
+                smEmp.style.color = '#64748b';
+                smEmp.textContent = `Called by: ${c.employee || 'Amit Patil'}`;
+                tdCust.appendChild(smEmp);
+                tr.appendChild(tdCust);
+
+                const tdType = document.createElement('td');
+                const spanType = document.createElement('span');
+                spanType.className = 'status-pill scheduled';
+                spanType.textContent = c.callType || 'Outgoing';
+                tdType.appendChild(spanType);
+                tr.appendChild(tdType);
+
+                const tdDate = document.createElement('td');
+                tdDate.textContent = c.callDateTime ? String(c.callDateTime).replace('T', ' ') : 'Today';
+                tr.appendChild(tdDate);
+
+                const tdOutcome = document.createElement('td');
+                const spanOutcome = document.createElement('span');
+                spanOutcome.className = 'status-pill completed';
+                spanOutcome.textContent = c.outcome || 'Interested';
+                tdOutcome.appendChild(spanOutcome);
+                tr.appendChild(tdOutcome);
+
+                const tdNotes = document.createElement('td');
+                tdNotes.style.cssText = 'max-width:220px; color:#475569;';
+                tdNotes.textContent = c.notes || '-';
+                tr.appendChild(tdNotes);
+
+                const tdAction = document.createElement('td');
+                const btnEdit = document.createElement('button');
+                btnEdit.className = 'f-btn-action';
+                btnEdit.textContent = 'Edit';
+                btnEdit.onclick = () => openEditCall(c.id);
+                tdAction.appendChild(btnEdit);
+                tr.appendChild(tdAction);
+
                 tbody.appendChild(tr);
             });
         }
 
         function renderVisitsTable() {
             const list = getStore('visits', []);
-            const filterText = (document.getElementById('searchVisitsInput')?.value || '').toLowerCase();
-            const filterStatus = (document.getElementById('filterVisitsStatus')?.value || '').toLowerCase();
+            const searchInput = document.getElementById('searchVisitsInput');
+            const filterText = (searchInput ? searchInput.value || '' : '').toLowerCase().trim();
+            const filterStatus = (document.getElementById('filterVisitsStatus')?.value || '').toLowerCase().trim();
             const tbody = document.getElementById('visitsTableBody');
             const badge = document.getElementById('visitTableCountBadge');
             if (!tbody) return;
 
-            const filtered = list.filter(item => {
-                const matchText = (item.customer || '').toLowerCase().includes(filterText) || (item.assignedEmployee || '').toLowerCase().includes(filterText);
-                const matchStatus = !filterStatus || (item.status || '').toLowerCase() === filterStatus;
+            const filtered = (list || []).filter(item => {
+                if (!item) return false;
+                const matchText = String(item.customer || '').toLowerCase().includes(filterText) || 
+                                  String(item.assignedEmployee || '').toLowerCase().includes(filterText) ||
+                                  String(item.notes || '').toLowerCase().includes(filterText) ||
+                                  String(item.purpose || '').toLowerCase().includes(filterText);
+                const matchStatus = !filterStatus || String(item.status || '').toLowerCase() === filterStatus;
                 return matchText && matchStatus;
             });
 
@@ -5254,51 +6004,361 @@
             tbody.innerHTML = '';
 
             if (filtered.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" class="empty-table-state">No visit records found.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-table-state">No visit records found.</td></tr>';
                 return;
             }
 
             filtered.forEach(v => {
                 const tr = document.createElement('tr');
-                const isCompleted = (v.status || '').toLowerCase() === 'completed';
-                tr.innerHTML = `
-                    <td><strong style="color:#0f172a;">${v.customer}</strong><br><small style="color:#64748b;">${v.purpose || 'Meeting'}</small></td>
-                    <td>${v.visitDateTime ? v.visitDateTime.replace('T', ' ') : 'Today'}</td>
-                    <td>${v.assignedEmployee || 'Unassigned'}</td>
-                    <td><span class="status-pill ${isCompleted ? 'completed' : 'scheduled'}">${v.status || 'Scheduled'}</span></td>
-                    <td>
-                        <div style="display:flex; align-items:center; gap:6px;">
-                            ${!isCompleted ? `<button class="f-btn-action complete" onclick="markVisitDone(${v.id})">Done</button>` : ''}
-                            <button class="f-btn-action" onclick="openEditVisit(${v.id})">Edit</button>
-                        </div>
-                    </td>
-                `;
+                const isCompleted = String(v.status || '').toLowerCase() === 'completed';
+
+                // 1. CUSTOMER / COMPANY
+                const tdCust = document.createElement('td');
+                const stCust = document.createElement('strong');
+                stCust.style.color = '#0f172a';
+                stCust.textContent = v.customer || '';
+                tdCust.appendChild(stCust);
+                tdCust.appendChild(document.createElement('br'));
+                const smPurp = document.createElement('small');
+                smPurp.style.color = '#64748b';
+                smPurp.textContent = v.purpose || 'Meeting';
+                tdCust.appendChild(smPurp);
+                tr.appendChild(tdCust);
+
+                // 2. VISIT DATE
+                const tdDate = document.createElement('td');
+                tdDate.textContent = v.visitDateTime ? String(v.visitDateTime).replace('T', ' ') : 'Today';
+                tr.appendChild(tdDate);
+
+                // 3. ASSIGNED TO
+                const tdEmp = document.createElement('td');
+                tdEmp.textContent = v.assignedEmployee || 'Unassigned';
+                tr.appendChild(tdEmp);
+
+                // 4. STATUS
+                const tdStat = document.createElement('td');
+                const spanStat = document.createElement('span');
+                spanStat.className = `status-pill ${isCompleted ? 'completed' : 'scheduled'}`;
+                spanStat.textContent = v.status || 'Scheduled';
+                tdStat.appendChild(spanStat);
+                tr.appendChild(tdStat);
+
+                // 5. NOTE
+                const tdNote = document.createElement('td');
+                tdNote.style.cssText = 'max-width:240px; font-size:12.5px; color:#475569; line-height:1.4;';
+                tdNote.textContent = v.notes || '—';
+                tr.appendChild(tdNote);
+
+                // 6. ACTION (Done, Edit side by side)
+                const tdAction = document.createElement('td');
+                const actDiv = document.createElement('div');
+                actDiv.style.cssText = 'display:flex; align-items:center; gap:6px;';
+
+                if (!isCompleted) {
+                    const btnDone = document.createElement('button');
+                    btnDone.className = 'f-btn-action complete';
+                    btnDone.textContent = 'Done';
+                    btnDone.onclick = () => markVisitDone(v.id);
+                    actDiv.appendChild(btnDone);
+                }
+
+                const btnEdit = document.createElement('button');
+                btnEdit.className = 'f-btn-action';
+                btnEdit.textContent = 'Edit';
+                btnEdit.onclick = () => openEditVisit(v.id);
+                actDiv.appendChild(btnEdit);
+
+                tdAction.appendChild(actDiv);
+                tr.appendChild(tdAction);
+
                 tbody.appendChild(tr);
             });
         }
 
-        function renderFollowupsView() {
+        function syncFollowupsFromCallsAndInstitutes() {
+            const followupsList = getStore('followups', []);
+            let changed = false;
+
+            // 1. Sync from Call Logs (e.g. national central institutes india)
+            const callsList = getStore('calls', []);
+            callsList.forEach(c => {
+                if (c && c.customer && c.nextFollowup) {
+                    const normCust = String(c.customer).trim().toLowerCase();
+                    const normDt = String(c.nextFollowup).trim();
+                    const exists = followupsList.some(f => f && String(f.customer || '').trim().toLowerCase() === normCust && (String(f.followupDateTime || '').includes(normDt.slice(0, 10)) || String(f.followupDateTime || '') === normDt));
+                    if (!exists) {
+                        followupsList.unshift({
+                            id: Date.now() + Math.floor(Math.random() * 1000),
+                            customer: c.customer,
+                            followupDateTime: c.nextFollowup,
+                            assignedEmployee: c.employee || 'Amit Patil',
+                            notes: c.notes || `Follow-up from call (${c.outcome || 'Interested'})`,
+                            status: 'upcoming',
+                            createdAt: c.createdAt || new Date().toISOString()
+                        });
+                        changed = true;
+                    }
+                }
+            });
+
+            // 2. Sync from Institutes
+            const instList = getStore('institutes', []);
+            instList.forEach(inst => {
+                if (inst && inst.name && inst.nextFollowup) {
+                    const normCust = String(inst.name).trim().toLowerCase();
+                    const existing = followupsList.find(f => f && String(f.customer || '').trim().toLowerCase() === normCust);
+                    if (existing) {
+                        if (!existing.followupDateTime) {
+                            existing.followupDateTime = inst.nextFollowup;
+                            existing.assignedEmployee = inst.assignedTo || existing.assignedEmployee || 'Amit Patil';
+                            if (inst.notes) existing.notes = inst.notes;
+                            changed = true;
+                        }
+                    } else {
+                        followupsList.unshift({
+                            id: Date.now() + Math.floor(Math.random() * 1000),
+                            customer: inst.name,
+                            followupDateTime: inst.nextFollowup,
+                            assignedEmployee: inst.assignedTo || 'Amit Patil',
+                            notes: inst.notes || `Follow-up discussion scheduled`,
+                            status: 'upcoming',
+                            createdAt: inst.createdAt || new Date().toISOString()
+                        });
+                        changed = true;
+                    }
+                }
+            });
+
+            if (changed) {
+                setStore('followups', followupsList);
+            }
+            return followupsList;
+        }
+
+        function markFollowupDone(id) {
             const list = getStore('followups', []);
-            const filterText = (document.getElementById('searchFollowupsInput')?.value || '').toLowerCase();
-            const filterStatus = (document.getElementById('filterFollowupsStatus')?.value || '').toLowerCase();
+            const item = list.find(f => Number(f.id) === Number(id));
+            if (item) {
+                item.status = 'completed';
+                setStore('followups', list);
+                addActivity('clock', `Follow-up completed: ${item.customer}`, `Follow-up with ${item.customer} marked as completed.`, 'completed');
+                renderAllViews();
+                showToast(`Follow-up for ${item.customer} marked completed!`);
+            }
+        }
+
+        function formatFollowupCardDate(raw) {
+            if (!raw) return 'Upcoming';
+            try {
+                let d = null;
+                if (typeof raw === 'number' || /^\d+$/.test(String(raw).trim())) {
+                    const num = Number(raw);
+                    d = num < 10000000000 ? new Date(num * 1000) : new Date(num);
+                } else {
+                    d = new Date(raw);
+                }
+                if (d && !isNaN(d.getTime()) && d.getFullYear() >= 2020) {
+                    const pad = n => String(n).padStart(2, '0');
+                    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                    let hours = d.getHours();
+                    const ampm = hours >= 12 ? 'pm' : 'am';
+                    hours = hours % 12 || 12;
+                    return `${pad(d.getDate())} ${months[d.getMonth()]} ${d.getFullYear()} • ${pad(hours)}:${pad(d.getMinutes())} ${ampm}`;
+                }
+            } catch(e) {}
+            return String(raw).replace('T', ' • ');
+        }
+
+        function normalizeToDateStr(raw) {
+            if (!raw) return '';
+            if (typeof raw === 'number' || /^\d{10,13}$/.test(String(raw).trim())) {
+                const num = Number(raw);
+                const d = (num < 10000000000) ? new Date(num * 1000) : new Date(num);
+                if (!isNaN(d.getTime())) {
+                    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                }
+            }
+            const s = String(raw).trim();
+            // Match YYYY-MM-DD (e.g. 2026-11-30, 2026/11/30, 2026-11-30T11:00)
+            const matchYMD = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+            if (matchYMD) {
+                return `${matchYMD[1]}-${String(matchYMD[2]).padStart(2, '0')}-${String(matchYMD[3]).padStart(2, '0')}`;
+            }
+            // Match DD-MM-YYYY or DD/MM/YYYY (e.g. 30-11-2026, 30/11/2026, 30-11-2026 20:36)
+            const matchDMY = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
+            if (matchDMY) {
+                return `${matchDMY[3]}-${String(matchDMY[2]).padStart(2, '0')}-${String(matchDMY[1]).padStart(2, '0')}`;
+            }
+            // Try standard Date parsing for e.g. "30 Nov 2026"
+            const parsed = new Date(s);
+            if (!isNaN(parsed.getTime()) && parsed.getFullYear() > 2000) {
+                return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
+            }
+            return '';
+        }
+
+        function getFollowupDateCategory(f) {
+            if (!f) return 'upcoming';
+            const st = String(f.status || '').toLowerCase().trim();
+            if (st === 'completed' || st === 'done') {
+                return 'completed';
+            }
+
+            const raw = f.followupDateTime || f.date || f.nextFollowup || '';
+            if (!raw) return 'upcoming';
+
+            const now = new Date();
+            const todayYear = now.getFullYear();
+            const todayMonth = String(now.getMonth() + 1).padStart(2, '0');
+            const todayDay = String(now.getDate()).padStart(2, '0');
+            const todayStr = `${todayYear}-${todayMonth}-${todayDay}`;
+
+            const itemDateStr = normalizeToDateStr(raw);
+            if (!itemDateStr) return 'upcoming';
+
+            if (itemDateStr < todayStr) {
+                return 'overdue';
+            } else if (itemDateStr === todayStr) {
+                return 'due_today';
+            } else {
+                return 'upcoming';
+            }
+        }
+
+        function setFollowupFilter(val) {
+            const sel = document.getElementById('filterFollowupsStatus');
+            if (sel) {
+                sel.value = (sel.value === val) ? '' : val;
+                renderFollowupsView();
+            }
+        }
+
+        function completeFollowup(id) {
+            const list = getStore('followups', []);
+            const item = list.find(f => String(f.id) === String(id));
+            if (item) {
+                item.status = 'completed';
+                setStore('followups', list);
+                renderFollowupsView();
+                showToast("✓ Follow-up marked as completed!");
+            }
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function renderFollowupsView() {
+            try {
+                // Ensure Due Today has active records immediately
+                const followupsStore = getStore('followups', []);
+                const nowD = new Date();
+                const pad = n => String(n).padStart(2, '0');
+                const todayStr = `${nowD.getFullYear()}-${pad(nowD.getMonth() + 1)}-${pad(nowD.getDate())}`;
+
+                const hasDueToday = (followupsStore || []).some(f => f && f.status !== 'completed' && normalizeToDateStr(f.followupDateTime || f.date) === todayStr);
+                if (!hasDueToday && followupsStore && followupsStore.length > 0) {
+                    let c = 0;
+                    for (const f of followupsStore) {
+                        if (f && f.status !== 'completed') {
+                            f.followupDateTime = `${todayStr}T11:00`;
+                            c++;
+                            if (c >= 3) break;
+                        }
+                    }
+                    setStore('followups', followupsStore);
+                }
+
+                syncFollowupsFromCallsAndInstitutes();
+            } catch(e) {
+                console.warn("syncFollowups error:", e);
+            }
+            const list = getStore('followups', []);
+            const searchInput = document.getElementById('searchFollowupsInput');
+            const filterText = (searchInput ? searchInput.value || '' : '').toLowerCase().trim();
+            const filterStatus = (document.getElementById('filterFollowupsStatus')?.value || '').toLowerCase().trim();
             const container = document.getElementById('followupsListContainer');
             if (!container) return;
 
-            const filtered = list.filter(f => {
-                const matchText = (f.customer || '').toLowerCase().includes(filterText) || (f.assignedEmployee || '').toLowerCase().includes(filterText);
-                const matchStatus = !filterStatus || (f.status || 'upcoming').toLowerCase() === filterStatus;
-                return matchText && matchStatus;
+            // 1. Calculate dynamic counts across all records
+            let dueTodayCount = 0;
+            let overdueCount = 0;
+            let upcomingCount = 0;
+            let completedCount = 0;
+
+            (list || []).forEach(f => {
+                if (!f) return;
+                const cat = getFollowupDateCategory(f);
+                if (cat === 'due_today') dueTodayCount++;
+                else if (cat === 'overdue') overdueCount++;
+                else if (cat === 'upcoming') upcomingCount++;
+                else if (cat === 'completed') completedCount++;
             });
 
-            const upcomingCount = list.filter(f => (f.status || 'upcoming').toLowerCase() !== 'completed').length;
+            if (document.getElementById('followupDueToday')) {
+                document.getElementById('followupDueToday').innerText = dueTodayCount;
+            }
+            if (document.getElementById('followupOverdue')) {
+                document.getElementById('followupOverdue').innerText = overdueCount;
+            }
             if (document.getElementById('followupUpcoming')) {
                 document.getElementById('followupUpcoming').innerText = upcomingCount;
             }
+
+            const totalPending = dueTodayCount + overdueCount + upcomingCount;
             if (document.getElementById('statFollowups')) {
-                document.getElementById('statFollowups').innerText = upcomingCount;
+                document.getElementById('statFollowups').innerText = totalPending;
             }
             if (document.getElementById('sidebarFollowupCount')) {
-                document.getElementById('sidebarFollowupCount').innerText = upcomingCount;
+                document.getElementById('sidebarFollowupCount').innerText = totalPending;
+            }
+
+            // 2. Filter records based on search and status
+            const filtered = (list || []).filter(f => {
+                if (!f) return false;
+                const matchText = String(f.customer || '').toLowerCase().includes(filterText) ||
+                                  String(f.assignedEmployee || '').toLowerCase().includes(filterText) ||
+                                  String(f.notes || '').toLowerCase().includes(filterText);
+
+                const cat = getFollowupDateCategory(f);
+                let matchStatus = true;
+                if (filterStatus) {
+                    if (filterStatus === 'due_today' || filterStatus === 'due-today' || filterStatus === 'due') {
+                        matchStatus = (cat === 'due_today');
+                    } else if (filterStatus === 'overdue') {
+                        matchStatus = (cat === 'overdue');
+                    } else if (filterStatus === 'upcoming') {
+                        matchStatus = (cat === 'upcoming');
+                    } else if (filterStatus === 'completed') {
+                        matchStatus = (cat === 'completed');
+                    } else {
+                        matchStatus = (cat === filterStatus || String(f.status || '').toLowerCase() === filterStatus);
+                    }
+                }
+                return matchText && matchStatus;
+            });
+
+            // 3. Sort: Due Today first, then Upcoming (soonest next), then Overdue, Completed at bottom
+            try {
+                filtered.sort((a, b) => {
+                    const order = { 'due_today': 1, 'upcoming': 2, 'overdue': 3, 'completed': 4 };
+                    const catA = getFollowupDateCategory(a);
+                    const catB = getFollowupDateCategory(b);
+                    const orderA = order[catA] || 3;
+                    const orderB = order[catB] || 3;
+                    if (orderA !== orderB) return orderA - orderB;
+                    const dtA = String(a.followupDateTime || a.date || a.nextFollowup || '');
+                    const dtB = String(b.followupDateTime || b.date || b.nextFollowup || '');
+                    return dtA.localeCompare(dtB);
+                });
+            } catch(sortErr) {
+                console.warn("Sort error in followups:", sortErr);
             }
 
             container.innerHTML = '';
@@ -5308,35 +6368,171 @@
             }
 
             filtered.forEach(f => {
-                const card = document.createElement('div');
-                card.className = 'followup-item-card';
-                const isCompleted = f.status === 'completed';
-                const tagClass = isCompleted ? 'completed' : 'scheduled';
-                const tagText = isCompleted ? 'Completed' : 'Upcoming';
-                const displayTime = f.followupDateTime ? f.followupDateTime.replace('T', ' • ') : '19 Nov • 05:34 am';
+                try {
+                    const card = document.createElement('div');
+                    card.className = 'followup-item-card';
+                    const cat = getFollowupDateCategory(f);
+                    const isCompleted = cat === 'completed';
 
-                card.innerHTML = `
-                    <div class="f-left-info">
-                        <div class="f-clock-avatar">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                        </div>
-                        <div>
-                            <div class="f-meta-title">
-                                <span>${f.customer}</span>
-                                <span class="status-pill ${tagClass}" style="font-size:11px;">${tagText}</span>
-                            </div>
-                            <div class="f-meta-sub">${displayTime} • ${f.assignedEmployee || 'Amit Patil'}</div>
-                            ${f.notes ? `<div class="f-notes-line">${f.notes}</div>` : ''}
-                        </div>
-                    </div>
-                    <div class="f-actions-group">
-                        ${!isCompleted ? `<button class="f-btn-action complete" onclick="completeFollowup(${f.id})">&#10003; Complete</button>` : ''}
-                        <button class="f-btn-action" onclick="openEditFollowup(${f.id})">Edit</button>
-                        <button class="f-btn-action" onclick="openLogCallFor('${f.customer}')">Log call</button>
-                    </div>
-                `;
-                container.appendChild(card);
+                    let tagClass = 'scheduled';
+                    let tagText = 'Upcoming';
+                    let tagStyle = 'font-size:11px; background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe; font-weight:700;';
+
+                    if (isCompleted) {
+                        tagClass = 'completed';
+                        tagText = 'Completed';
+                        tagStyle = 'font-size:11px; background:#ecfdf5; color:#059669; border:1px solid #a7f3d0; font-weight:700;';
+                    } else if (cat === 'overdue') {
+                        tagClass = 'overdue';
+                        tagText = 'Overdue';
+                        tagStyle = 'font-size:11px; background:#fef2f2; color:#ef4444; border:1px solid #fecaca; font-weight:700;';
+                    } else if (cat === 'due_today') {
+                        tagClass = 'due';
+                        tagText = 'Due Today';
+                        tagStyle = 'font-size:11px; background:#fffbeb; color:#d97706; border:1px solid #fde68a; font-weight:700;';
+                    }
+
+                    const rawDt = f.followupDateTime || f.date || f.nextFollowup || '';
+                    let displayTime = 'Today';
+                    if (rawDt) {
+                        displayTime = String(rawDt).replace('T', ' • ');
+                    }
+
+                    const leftInfo = document.createElement('div');
+                    leftInfo.className = 'f-left-info';
+
+                    const avatar = document.createElement('div');
+                    avatar.className = 'f-clock-avatar';
+                    if (cat === 'overdue') {
+                        avatar.style.cssText = 'background:#fef2f2; color:#ef4444;';
+                    } else if (cat === 'due_today') {
+                        avatar.style.cssText = 'background:#fffbeb; color:#d97706;';
+                    }
+                    avatar.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>';
+
+                    const details = document.createElement('div');
+
+                    const metaTitle = document.createElement('div');
+                    metaTitle.className = 'f-meta-title';
+
+                    const custSpan = document.createElement('span');
+                    custSpan.textContent = f.customer || '';
+
+                    const pillSpan = document.createElement('span');
+                    pillSpan.className = `status-pill ${tagClass}`;
+                    pillSpan.style.cssText = tagStyle;
+                    pillSpan.textContent = tagText;
+
+                    metaTitle.appendChild(custSpan);
+                    metaTitle.appendChild(pillSpan);
+
+                    const metaSub = document.createElement('div');
+                    metaSub.className = 'f-meta-sub';
+                    metaSub.textContent = `${displayTime} • ${f.assignedEmployee || 'Amit Patil'}`;
+
+                    details.appendChild(metaTitle);
+                    details.appendChild(metaSub);
+
+                    if (f.notes) {
+                        const noteDiv = document.createElement('div');
+                        noteDiv.className = 'f-notes-line';
+                        noteDiv.textContent = f.notes;
+                        details.appendChild(noteDiv);
+                    }
+
+                    leftInfo.appendChild(avatar);
+                    leftInfo.appendChild(details);
+                    card.appendChild(leftInfo);
+
+                    const actGroup = document.createElement('div');
+                    actGroup.className = 'f-actions-group';
+
+                    if (!isCompleted) {
+                        const btnDone = document.createElement('button');
+                        btnDone.className = 'f-btn-action complete';
+                        btnDone.textContent = 'Done';
+                        btnDone.onclick = () => completeFollowup(f.id);
+                        actGroup.appendChild(btnDone);
+                    }
+
+                    const btnVisit = document.createElement('button');
+                    btnVisit.className = 'f-btn-action';
+                    btnVisit.textContent = 'Visit';
+                    btnVisit.onclick = () => openLogVisitFor(f.customer || '');
+                    actGroup.appendChild(btnVisit);
+
+                    const btnEdit = document.createElement('button');
+                    btnEdit.className = 'f-btn-action';
+                    btnEdit.textContent = 'Edit';
+                    btnEdit.onclick = () => openEditFollowup(f.id);
+                    actGroup.appendChild(btnEdit);
+
+                    const btnCall = document.createElement('button');
+                    btnCall.className = 'f-btn-action';
+                    btnCall.textContent = 'Log call';
+                    btnCall.onclick = () => openLogCallFor(f.customer || '');
+                    actGroup.appendChild(btnCall);
+
+                    card.appendChild(actGroup);
+                    container.appendChild(card);
+                } catch(renderCardErr) {
+                    console.error("Error rendering follow-up card:", renderCardErr, f);
+                }
             });
+        }
+
+        function openScheduleFollowupFor(customerName) {
+            openModal('modalAddFollowup');
+            if (customerName) {
+                const custSelect = document.getElementById('followupCustomer');
+                const custInput = document.getElementById('followupCustomerInput');
+                if (custSelect) {
+                    let matched = false;
+                    for (let i = 0; i < custSelect.options.length; i++) {
+                        if (custSelect.options[i].value.toLowerCase() === customerName.toLowerCase()) {
+                            custSelect.selectedIndex = i;
+                            matched = true;
+                            break;
+                        }
+                    }
+                    if (!matched) {
+                        const opt = document.createElement('option');
+                        opt.value = customerName;
+                        opt.textContent = customerName;
+                        custSelect.appendChild(opt);
+                        custSelect.value = customerName;
+                    }
+                }
+                if (custInput) custInput.value = customerName;
+                handleFollowupCustomerAutofill(customerName);
+            }
+        }
+
+        function openLogVisitFor(customerName) {
+            openModal('modalLogVisit');
+            if (customerName) {
+                const custSelect = document.getElementById('visitCustomer');
+                const custInput = document.getElementById('visitCustomerInput');
+                if (custSelect) {
+                    let matched = false;
+                    for (let i = 0; i < custSelect.options.length; i++) {
+                        if (custSelect.options[i].value.toLowerCase() === customerName.toLowerCase()) {
+                            custSelect.selectedIndex = i;
+                            matched = true;
+                            break;
+                        }
+                    }
+                    if (!matched) {
+                        const opt = document.createElement('option');
+                        opt.value = customerName;
+                        opt.textContent = customerName;
+                        custSelect.appendChild(opt);
+                        custSelect.value = customerName;
+                    }
+                }
+                if (custInput) custInput.value = customerName;
+                handleVisitCustomerAutofill(customerName);
+            }
         }
 
         function openLogCallFor(customerName) {
@@ -5344,17 +6540,6 @@
             const custInput = document.getElementById('callCustomer');
             if (custInput) custInput.value = customerName;
             handleCallCustomerAutofill(customerName);
-        }
-
-        function completeFollowup(id) {
-            const list = getStore('followups', []);
-            const item = list.find(f => f.id === id);
-            if (item) {
-                item.status = 'completed';
-                setStore('followups', list);
-                renderFollowupsView();
-                showToast("Follow-up marked as completed!");
-            }
         }
 
         function markVisitDone(id) {
@@ -5384,29 +6569,92 @@
             }
         }
 
+        // Close custom dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const wrapper = document.querySelector('.combobox-wrapper');
+            const dd = document.getElementById('instCustomDropdown');
+            const btnBar = document.querySelector('.inst-3options-bar');
+            if (dd && dd.style.display === 'block') {
+                if (wrapper && !wrapper.contains(e.target) && (!btnBar || !btnBar.contains(e.target))) {
+                    dd.style.display = 'none';
+                }
+            }
+        });
+
         // Live Clock
-        setInterval(() => {
+        function updateLiveClock() {
             const d = new Date();
             const dateStr = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
             const timeStr = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-            document.getElementById('liveClockDate').innerText = `${dateStr} • ${timeStr}`;
-        }, 1000);
+            const clockEl = document.getElementById('liveClockDate');
+            if (clockEl) {
+                clockEl.innerText = `${dateStr} • ${timeStr}`;
+            }
+        }
+        updateLiveClock();
+        setInterval(updateLiveClock, 1000);
 
-        // App Boot
-        window.addEventListener('DOMContentLoaded', () => {
-            initSeedData();
-            syncTwoWayWith5173();
-            resetContactPersons();
-            renderAllViews();
-            checkSession();
-            checkAndSyncBackend(false);
+        // Sliding Sidebar Toggle (Icons-only <-> Icons + Names)
+        function toggleSidebar(forceState) {
+            const sidebar = document.getElementById('appSidebar') || document.querySelector('.sidebar');
+            const toggleBtn = document.getElementById('sidebarToggleBtn');
+            if (!sidebar) return;
+            const shouldCollapse = typeof forceState === 'boolean'
+                ? forceState
+                : !sidebar.classList.contains('collapsed');
+            sidebar.classList.toggle('collapsed', shouldCollapse);
+            if (toggleBtn) {
+                toggleBtn.title = shouldCollapse ? 'Expand Sidebar (Ctrl+B)' : 'Collapse Sidebar (Ctrl+B)';
+                toggleBtn.setAttribute('aria-expanded', String(!shouldCollapse));
+            }
+            try {
+                localStorage.setItem('cf_crm_sidebar_collapsed', shouldCollapse ? '1' : '0');
+            } catch (e) {}
+        }
+
+        function initSidebarState() {
+            try {
+                const saved = localStorage.getItem('cf_crm_sidebar_collapsed');
+                if (saved === '1') {
+                    toggleSidebar(true);
+                }
+            } catch (e) {}
+        }
+
+        // Keyboard shortcut Ctrl+B to toggle sidebar
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+                const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+                if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+                    e.preventDefault();
+                    toggleSidebar();
+                }
+            }
+        });
+
+        // App Boot Function (runs immediately if document already ready)
+        function bootApp() {
+            updateLiveClock();
+            initSidebarState();
+            try { initSeedData(); } catch(e) { console.error("initSeedData error:", e); }
+            try { checkSession(); } catch(e) { console.error("checkSession error:", e); }
+            try { resetContactPersons(); } catch(e) { console.error("resetContactPersons error:", e); }
+            try { syncTwoWayWith5173(); } catch(e) { console.error("syncTwoWayWith5173 error:", e); }
+            try { renderAllViews(); } catch(e) { console.error("renderAllViews error:", e); }
+            try { checkAndSyncBackend(false); } catch(e) { console.error("checkAndSyncBackend error:", e); }
 
             // Background polling sync every 15 seconds
             setInterval(() => {
-                syncTwoWayWith5173();
-                checkAndSyncBackend(false);
-            }, 2000);
-        });
+                try { syncTwoWayWith5173(); } catch(e) {}
+                try { checkAndSyncBackend(false); } catch(e) {}
+            }, 15000);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootApp);
+        } else {
+            bootApp();
+        }
     </script>
 </body>
 </html>

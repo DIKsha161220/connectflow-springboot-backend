@@ -1197,10 +1197,148 @@ function field(label,name,kind="text",opts=[],full=false,required=false,placehol
   }
   return `<div class="form-field ${full?"full-width":""}"><label for="field-${name}">${escapeHtml(label)}${required?" *":""}</label>${control}</div>`;
 }
+function activateWebInstMode(mode) {
+  const inp = document.getElementById("inst-name-input");
+  const dd = document.getElementById("webInstCustomDropdown");
+  if (mode === "edit") {
+    if (dd) dd.style.display = "none";
+    if (inp) {
+      inp.focus();
+      inp.select();
+    }
+  } else if (mode === "autofill") {
+    const val = (inp ? inp.value : "").trim();
+    if (!val) {
+      toggleWebInstDropdown(true);
+    } else {
+      autofillWebInstituteFields(val);
+    }
+  } else if (mode === "dropdown") {
+    toggleWebInstDropdown();
+  }
+}
+
+function toggleWebInstDropdown(forceOpen) {
+  const dd = document.getElementById("webInstCustomDropdown");
+  if (!dd) return;
+  const isOpen = dd.style.display === "block";
+  const shouldOpen = forceOpen !== undefined ? forceOpen : !isOpen;
+  if (shouldOpen) {
+    renderWebInstDropdownOptions();
+    dd.style.display = "block";
+  } else {
+    dd.style.display = "none";
+  }
+}
+
+function renderWebInstDropdownOptions(filterText) {
+  const dd = document.getElementById("webInstCustomDropdown");
+  if (!dd) return;
+  const institutes = visibleCustomers();
+  const filter = (filterText !== undefined ? filterText : (document.getElementById("inst-name-input")?.value || "")).toLowerCase().trim();
+  let list = institutes;
+  if (filter) {
+    list = institutes.filter(i => (i.name || "").toLowerCase().includes(filter) || (i.district || i.village || "").toLowerCase().includes(filter));
+  }
+
+  let html = `
+    <div style="padding:6px 12px; background:#f8fafc; border-bottom:1px solid #e2e8f0; font-size:11px; font-weight:700; color:#64748b; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:10;">
+      <span>INSTITUTES DIRECTORY (${institutes.length})</span>
+      <span style="color:#2563eb; cursor:pointer;" onclick="toggleWebInstDropdown(false)">✕ Close</span>
+    </div>
+  `;
+
+  if (filter && !institutes.some(i => (i.name || "").toLowerCase() === filter)) {
+    html += `
+      <div onclick="selectWebInstituteFromDropdown('${escapeHtml(document.getElementById('inst-name-input')?.value || '')}', true)" style="padding:10px 12px; cursor:pointer; border-bottom:1px solid #f1f5f9; background:#eff6ff; color:#1d4ed8; font-weight:600; font-size:13px; display:flex; align-items:center; gap:6px;">
+        <span>➕ Add & Edit Custom:</span> "${escapeHtml(document.getElementById('inst-name-input')?.value || '')}"
+      </div>
+    `;
+  }
+
+  if (list.length === 0) {
+    html += `<div style="padding:14px 12px; font-size:12.5px; color:#94a3b8; text-align:center;">No matching institutes. You can type any custom institute name!</div>`;
+  } else {
+    list.slice(0, 35).forEach(inst => {
+      const loc = [inst.village, inst.taluka, inst.district].filter(Boolean).join(", ") || inst.state || "Maharashtra";
+      html += `
+        <div onclick="selectWebInstituteFromDropdown('${escapeHtml(inst.name)}')" style="padding:9px 12px; cursor:pointer; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center; transition:background 0.15s;" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='transparent'">
+          <div>
+            <div style="font-weight:700; font-size:13px; color:#0f172a;">${escapeHtml(inst.name)}</div>
+            <div style="font-size:11px; color:#64748b;">📍 ${escapeHtml(loc)} • ${inst.branchCount || 1} Branches</div>
+          </div>
+          <span style="font-size:11px; background:#ecfdf5; color:#059669; font-weight:600; padding:2px 8px; border-radius:12px; flex-shrink:0;">Autofill ⚡</span>
+        </div>
+      `;
+    });
+  }
+  dd.innerHTML = html;
+}
+
+function selectWebInstituteFromDropdown(name, isCustom) {
+  const inp = document.getElementById("inst-name-input");
+  const dd = document.getElementById("webInstCustomDropdown");
+  if (inp) inp.value = name;
+  if (dd) dd.style.display = "none";
+  if (!isCustom) {
+    autofillWebInstituteFields(name);
+  } else {
+    const badge = document.getElementById("webInstAutofillBadge");
+    const txt = document.getElementById("webInstAutofillBadgeText");
+    if (badge && txt) {
+      txt.innerText = "Custom institute name (Editable)";
+      badge.style.display = "inline-flex";
+    }
+  }
+}
+
+function autofillWebInstituteFields(name) {
+  const c = customerByName(name) || visibleCustomers().find(x => (x.name || "").toLowerCase() === name.toLowerCase().trim());
+  const form = document.getElementById("record-form");
+  const badge = document.getElementById("webInstAutofillBadge");
+  const txt = document.getElementById("webInstAutofillBadgeText");
+  if (c && form) {
+    const setField = (n, v) => { const el = form.elements[n]; if (el) el.value = v || ""; };
+    setField("street", c.street || `${c.village || "Station"} Main Road`);
+    setField("village", c.village || "Shivajinagar");
+    setField("taluka", c.taluka || "Haveli");
+    setField("district", c.district || "Pune");
+    setField("state", c.state || "Maharashtra");
+    setField("pin", c.pin || "411005");
+    setField("contacts", c.contacts || (c.phone ? `Sunil Patil | Principal | ${c.phone}` : "Sunil Patil | Principal | 9876543210"));
+    setField("referenceBy", c.referenceBy || "Amit Patil");
+    setField("referenceFrom", c.referenceFrom || "Employee");
+    setField("branchCount", c.branchCount || 1);
+    setField("priority", c.priority || "High");
+    setField("owner", c.owner || "Amit Patil");
+    setField("status", c.status || "New");
+    setField("notes", c.notes || `Requirement and software demonstration inquiry for ${c.name}. Interested in ConnectFlow CRM solution.`);
+    if (badge && txt) {
+      txt.innerText = `Autofilled details for "${c.name}" (Editable)`;
+      badge.style.display = "inline-flex";
+    }
+  }
+}
+
+function handleWebInstituteAutofill(val) {
+  renderWebInstDropdownOptions(val);
+  const dd = document.getElementById("webInstCustomDropdown");
+  if (dd) dd.style.display = "block";
+  if (val && val.trim().length >= 2) {
+    const match = visibleCustomers().find(x => (x.name || "").toLowerCase() === val.toLowerCase().trim());
+    if (match) {
+      autofillWebInstituteFields(match.name);
+    }
+  }
+}
+
 function fieldsFor(type) {
   const customerNames = visibleCustomers().map(c=>({value:c.name,label:c.name}));
   if(type==="customer") return [
-    field("Institute Name","name","text",[],true,true,"e.g. Shree Ganesh Co Op Credit Society Ltd."),
+    (function() {
+      const instDatalistOptions = visibleCustomers().map(c=>`<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)} (${escapeHtml([c.village,c.taluka,c.district].filter(Boolean).join(", ")||c.state||"Maharashtra")})</option>`).join("");
+      return `<div class="form-field full-width inst-name-control-group" style="position:relative;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;"><label for="inst-name-input" style="font-weight:700; color:#0f172a;">Institute Name *</label><div class="inst-3options-bar" style="display:flex; align-items:center; gap:6px;"><button type="button" onclick="activateWebInstMode('edit')" title="Click to manually edit or type institute name" style="background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe; border-radius:6px; padding:3px 10px; font-size:11.5px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:4px;"><span>✏️</span> Edit</button><button type="button" onclick="activateWebInstMode('dropdown')" title="Click to open full institute dropdown list" style="background:#f8fafc; color:#475569; border:1px solid #cbd5e1; border-radius:6px; padding:3px 10px; font-size:11.5px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:4px;"><span>▾</span> Dropdown</button></div></div><div class="combobox-wrapper" style="position:relative; width:100%;"><input id="inst-name-input" name="name" type="text" list="webInstNameDatalist" placeholder="Type or select institute name..." autocomplete="off" oninput="handleWebInstituteAutofill(this.value)" onfocus="renderWebInstDropdownOptions()" style="width:100%; padding:10px 42px 10px 14px; font-size:14px; border:1.5px solid #cbd5e1; border-radius:8px; outline:none; box-sizing:border-box;" required><button type="button" onclick="toggleWebInstDropdown()" title="Toggle institute dropdown" style="position:absolute; right:2px; top:2px; bottom:2px; width:36px; background:transparent; border:none; color:#64748b; font-size:14px; cursor:pointer; display:flex; align-items:center; justify-content:center;">▾</button><datalist id="webInstNameDatalist">${instDatalistOptions}</datalist><div id="webInstCustomDropdown" style="display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; max-height:260px; overflow-y:auto; background:#fff; border:1.5px solid #3b82f6; border-radius:8px; box-shadow:0 10px 25px -5px rgba(0,0,0,0.15); z-index:1000;"></div></div><div id="webInstAutofillBadge" style="display:none; margin-top:5px; font-size:11.5px; color:#059669; font-weight:600; align-items:center; gap:5px;"><span>✓</span> <span id="webInstAutofillBadgeText">Details autofilled & completely editable</span></div></div>`;
+    })(),
     field("Street / Area","street","text",[],true,false,"e.g. Demo Market Road"),
     field("Gaon / Village","village","text",[],false,false,"e.g. Shivajinagar"),
     field("Taluka","taluka","text",[],false,false,"e.g. Haveli"),
@@ -1263,7 +1401,11 @@ function renderCalls() {
   const q=($("call-search").value||"").toLowerCase(), result=$("call-result-filter").value;
   const rows=state.calls.filter(c=>visibleNames().has(c.customer)&&(`${c.customer} ${c.result} ${c.notes} ${c.date}`).toLowerCase().includes(q)&&(!result||c.result===result));
   $("call-record-count").textContent=`${rows.length} log${rows.length===1?"":"s"}`;
-  $("calls-table").innerHTML=rows.map(c=>`<tr><td><div class="customer-cell"><div class="mini-avatar">${escapeHtml(initials(c.customer))}</div><div><button class="institute-link" data-open-institute="${escapeHtml(c.customer)}">${escapeHtml(c.customer)}</button></div></div></td><td>${escapeHtml(c.type)}</td><td>${escapeHtml(c.date)}</td><td>${badge(c.result)}</td><td>${escapeHtml(c.notes||"—")}</td></tr>`).join("")||`<tr><td colspan="5"><div class="empty-state">No call logs found.</div></td></tr>`;
+  $("calls-table").innerHTML=rows.map((c, idx)=>{
+    const callId = c.id !== undefined && c.id !== null ? c.id : (idx + 101);
+    c.id = callId;
+    return `<tr><td><div class="customer-cell"><div class="mini-avatar">${escapeHtml(initials(c.customer))}</div><div><button class="institute-link" data-open-institute="${escapeHtml(c.customer)}">${escapeHtml(c.customer)}</button></div></div></td><td>${escapeHtml(c.type)}</td><td>${escapeHtml(c.date)}</td><td>${badge(c.result)}</td><td>${escapeHtml(c.notes||"—")}</td><td><button class="table-action" data-edit-call="${callId}" style="border-color:#3b82f6; color:#2563eb; font-weight:600;">✏️ Edit</button></td></tr>`;
+  }).join("")||`<tr><td colspan="6"><div class="empty-state">No call logs found.</div></td></tr>`;
   $("calls-mobile").innerHTML=rows.map(c=>`<div class="mobile-record"><div class="mobile-record-top"><div class="mini-avatar">☎</div><div><button class="institute-link" data-open-institute="${escapeHtml(c.customer)}">${escapeHtml(c.customer)}</button><small>${escapeHtml(c.date)} · ${escapeHtml(c.type)}</small></div>${badge(c.result)}</div><div class="mobile-record-meta"><span>${escapeHtml(c.notes||"No notes")}</span></div></div>`).join("")||`<div class="empty-state">No call logs found.</div>`;
 }
 function renderVisits() {
@@ -1466,6 +1608,11 @@ document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",(
 ["visit-search","visit-status-filter"].forEach(id=>$(id).addEventListener("input",renderVisits));
 ["followup-search","followup-filter"].forEach(id=>$(id).addEventListener("input",renderFollowups));
 document.addEventListener("click",e=>{
+  const dd = document.getElementById("webInstCustomDropdown");
+  const wrapper = document.querySelector(".combobox-wrapper");
+  if (dd && dd.style.display === "block" && wrapper && !wrapper.contains(e.target)) {
+    dd.style.display = "none";
+  }
   const institute=e.target.closest("[data-open-institute]");
   if(institute){openInstitute(institute.dataset.openInstitute);return;}
   const detailCall=e.target.closest("[data-detail-call]");

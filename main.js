@@ -117,16 +117,23 @@ function createWindow() {
         autoHideMenuBar: true,
         webPreferences: {
             nodeIntegration: false,
-            contextIsolation: true
+            contextIsolation: true,
+            webSecurity: false
         }
     });
 
-    // Load localhost:8080 if running, else load local index.html directly
-    http.get(HEALTH_URL, () => {
-        mainWindow.loadURL(HEALTH_URL);
-    }).on('error', () => {
-        const localHtml = path.join(__dirname, 'ConnectFlow-Desktop.html');
-        mainWindow.loadFile(localHtml);
+    // Always load local ConnectFlow-Desktop.html directly to ensure latest UI updates
+    const localHtml = path.join(__dirname, 'ConnectFlow-Desktop.html');
+    mainWindow.loadFile(localHtml);
+
+    // Allow pressing F12 or Ctrl+Shift+I to open DevTools, and F5 or Ctrl+R to reload UI
+    mainWindow.webContents.on('before-input-event', (event, input) => {
+        if (input.key === 'F12' || (input.control && input.shift && input.key.toLowerCase() === 'i')) {
+            mainWindow.webContents.toggleDevTools();
+        }
+        if (input.key === 'F5' || (input.control && input.key.toLowerCase() === 'r')) {
+            mainWindow.reload();
+        }
     });
 
     mainWindow.on('closed', () => {

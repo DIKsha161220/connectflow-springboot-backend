@@ -2368,7 +2368,13 @@
                 <!-- Institute Name -->
                 <div class="form-group">
                     <label>Institute Name *</label>
-                    <input type="text" id="instName" placeholder="e.g. Shree Ganesh Co Op Credit Society Ltd." required>
+                    <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:-22px; margin-bottom:6px;">
+                        <button type="button" onclick="document.getElementById('instName').focus(); document.getElementById('instName').select();" style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; border-radius: 6px; padding: 2px 8px; font-size: 11px; font-weight: 700; cursor: pointer;">✏️ Edit</button>
+                        <button type="button" onclick="if (typeof autofillInstituteFields === 'function') autofillInstituteFields(document.getElementById('instName').value);" style="background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; border-radius: 6px; padding: 2px 8px; font-size: 11px; font-weight: 700; cursor: pointer;">⚡ Autofill</button>
+                        <button type="button" onclick="document.getElementById('instName').focus();" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; border-radius: 6px; padding: 2px 8px; font-size: 11px; font-weight: 700; cursor: pointer;">▾ Dropdown</button>
+                    </div>
+                    <input type="text" id="instName" list="appInstDatalist" placeholder="Type or select institute name..." required oninput="if (typeof autofillInstituteFields === 'function' && this.value.length >= 2) autofillInstituteFields(this.value);">
+                    <datalist id="appInstDatalist"></datalist>
                 </div>
 
                 <!-- Street / Area -->
