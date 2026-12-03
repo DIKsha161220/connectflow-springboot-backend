@@ -2662,7 +2662,7 @@
                         <select id="instAssignedEmp" required>
                             <option value="Unassigned" selected>Unassigned</option>
                             <option value="Amit Patil">Amit Patil</option>
-                            <option value="Sneha Deshmukh">Sneha Deshmukh</option>
+                            <option value="Neha Shah">Neha Shah</option>
                             <option value="Rohit More">Rohit More</option>
                         </select>
                     </div>
@@ -2737,7 +2737,7 @@
                         <select id="callEmployee" required>
                             <option value="Unassigned">Unassigned</option>
                             <option value="Amit Patil" selected>Amit Patil</option>
-                            <option value="Sneha Deshmukh">Sneha Deshmukh</option>
+                            <option value="Neha Shah">Neha Shah</option>
                             <option value="Rohit More">Rohit More</option>
                         </select>
                     </div>
@@ -2830,7 +2830,7 @@
                         <select id="visitAssignedEmployee">
                             <option value="Unassigned" selected>Unassigned</option>
                             <option value="Amit Patil">Amit Patil</option>
-                            <option value="Sneha Deshmukh">Sneha Deshmukh</option>
+                            <option value="Neha Shah">Neha Shah</option>
                             <option value="Rohit More">Rohit More</option>
                         </select>
                     </div>
@@ -2896,7 +2896,7 @@
                     <select id="followupAssignedEmployee">
                         <option value="Unassigned">Unassigned</option>
                         <option value="Amit Patil" selected>Amit Patil</option>
-                        <option value="Sneha Deshmukh">Sneha Deshmukh</option>
+                        <option value="Neha Shah">Neha Shah</option>
                         <option value="Rohit More">Rohit More</option>
                     </select>
                 </div>
@@ -3060,10 +3060,22 @@
             if (!getStore('users', null)) {
                 const defaultUsers = [
                     { name: 'Amit Patil', email: 'amit.patil@example.com', role: 'Administrative', password: 'password123', avatar: 'AP' },
-                    { name: 'Sneha Deshmukh', email: 'sneha.deshmukh@example.com', role: 'Calling Team', password: 'password123', avatar: 'SD' },
+                    { name: 'Neha Shah', email: 'neha.shah@example.com', role: 'Calling Team', password: 'password123', avatar: 'NS' },
                     { name: 'Rohit More', email: 'rohit.more@example.com', role: 'Field Executive', password: 'password123', avatar: 'RM' }
                 ];
                 setStore('users', defaultUsers);
+            } else {
+                const savedUsers = getStore('users', []);
+                let updatedUsers = false;
+                savedUsers.forEach(u => {
+                    if (u && (u.name === 'Sneha Deshmukh' || (u.email && u.email.toLowerCase() === 'sneha.deshmukh@example.com'))) {
+                        u.name = 'Neha Shah';
+                        u.email = 'neha.shah@example.com';
+                        u.avatar = 'NS';
+                        updatedUsers = true;
+                    }
+                });
+                if (updatedUsers) setStore('users', savedUsers);
             }
 
             if (!getStore('institutes', null)) {
@@ -3112,7 +3124,7 @@
                     { type: 'call', title: 'Call logged for DY Patil College of Engineering', meta: 'By Rohit Shinde • 18 Nov, 01:28 PM', status: 'completed' },
                     { type: 'visit', title: 'Visit scheduled for Shree Ganesh Co-Op Credit Society Ltd.', meta: 'By Amit Patil • 19 Nov, 11:30 AM', status: 'scheduled' },
                     { type: 'clock', title: 'Follow-up added for Ganesha Multistate Credit Co-Op Society Ltd.', meta: 'By Neha Shah • 20 Nov, 04:00 PM', status: 'pending' },
-                    { type: 'call', title: 'Curriculum pitch call with Modern College Principal', meta: 'By Sneha Deshmukh • 21 Nov, 10:15 AM', status: 'completed' }
+                    { type: 'call', title: 'Curriculum pitch call with Modern College Principal', meta: 'By Neha Shah • 21 Nov, 10:15 AM', status: 'completed' }
                 ];
                 setStore('activities', defaultActivities);
             }
