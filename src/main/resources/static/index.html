@@ -3382,7 +3382,7 @@
         }
 
         // ================= 4.5. LIVE POSTGRESQL & SPRING BOOT REST API SYNC =================
-        const API_BASE_URL = (typeof window !== 'undefined' && window.location.origin && window.location.origin.includes('8080')) ? '/api' : 'http://localhost:8080/api';
+        const API_BASE_URL = (typeof window !== 'undefined' && window.location && window.location.protocol && window.location.protocol.startsWith('http') && !window.location.origin.includes('5173')) ? '/api' : 'http://localhost:8080/api';
         let isBackendConnected = false;
 
         function mapReferenceFromToBackend(val) {
@@ -3424,9 +3424,9 @@
             if (connected) {
                 if (pill) {
                     pill.className = 'offline-status-pill connected';
-                    pill.title = 'Connected to PostgreSQL on port 8080. Live synchronized with CRM Dashboard 5173.';
+                    pill.title = 'Connected to PostgreSQL backend. Live synchronized.';
                 }
-                if (text) text.innerText = '● Connected to Local DB (Port 8080 Live)';
+                if (text) text.innerText = '● Connected to PostgreSQL (Live)';
                 if (btnSyncText) btnSyncText.innerText = 'Synced with DB';
             } else {
                 if (pill) {
