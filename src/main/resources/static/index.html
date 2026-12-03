@@ -3060,7 +3060,7 @@
             if (!getStore('users', null)) {
                 const defaultUsers = [
                     { name: 'Amit Patil', email: 'amit.patil@example.com', role: 'Administrative', password: 'password123', avatar: 'AP' },
-                    { name: 'Neha Shah', email: 'neha.shah@example.com', role: 'Calling Team', password: 'password123', avatar: 'NS' },
+                    { name: 'Neha Shah', email: 'neha.shah@example.com', role: 'Calling Executive', password: 'password123', avatar: 'NS' },
                     { name: 'Rohit More', email: 'rohit.more@example.com', role: 'Field Executive', password: 'password123', avatar: 'RM' }
                 ];
                 setStore('users', defaultUsers);
@@ -3068,9 +3068,10 @@
                 const savedUsers = getStore('users', []);
                 let updatedUsers = false;
                 savedUsers.forEach(u => {
-                    if (u && (u.name === 'Sneha Deshmukh' || (u.email && u.email.toLowerCase() === 'sneha.deshmukh@example.com'))) {
+                    if (u && (u.name === 'Sneha Deshmukh' || u.name === 'Neha Shah' || (u.email && (u.email.toLowerCase() === 'sneha.deshmukh@example.com' || u.email.toLowerCase() === 'neha.shah@example.com')))) {
                         u.name = 'Neha Shah';
                         u.email = 'neha.shah@example.com';
+                        u.role = 'Calling Executive';
                         u.avatar = 'NS';
                         updatedUsers = true;
                     }
