@@ -1,6 +1,9 @@
 package com.connectflow.backend.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zaxxer.hikari.HikariDataSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,6 +18,8 @@ import java.time.Clock;
 
 @Configuration
 public class DatabaseConfig {
+
+    private static final Logger log = LoggerFactory.getLogger(DatabaseConfig.class);
 
     @Bean
     Clock applicationClock() {
@@ -78,6 +83,16 @@ public class DatabaseConfig {
         if (jdbcUrl.contains(".render.com") && !jdbcUrl.contains("sslmode=")) {
             jdbcUrl += (jdbcUrl.contains("?") ? "&" : "?") + "sslmode=require";
         }
+        if (jdbcUrl.startsWith("jdbc:postgresql:")) {
+            if (!jdbcUrl.contains("connectTimeout=")) {
+                jdbcUrl += (jdbcUrl.contains("?") ? "&" : "?") + "connectTimeout=10";
+            }
+            if (!jdbcUrl.contains("socketTimeout=")) {
+                jdbcUrl += (jdbcUrl.contains("?") ? "&" : "?") + "socketTimeout=20";
+            }
+        }
+
+        log.info("Configuring PostgreSQL DataSource -> url={}, user={}", jdbcUrl, username);
 
         DataSourceProperties props = new DataSourceProperties();
         props.setUrl(jdbcUrl);
@@ -86,7 +101,15 @@ public class DatabaseConfig {
         if (jdbcUrl.startsWith("jdbc:postgresql:")) {
             props.setDriverClassName("org.postgresql.Driver");
         }
-        return props.initializeDataSourceBuilder().build();
+        HikariDataSource dataSource = props.initializeDataSourceBuilder()
+                .type(HikariDataSource.class)
+                .build();
+        dataSource.setMaximumPoolSize(3);
+        dataSource.setMinimumIdle(1);
+        dataSource.setConnectionTimeout(15000);
+        dataSource.setIdleTimeout(300000);
+        dataSource.setMaxLifetime(600000);
+        return dataSource;
     }
 
     private static String firstNonBlank(String... values) {
