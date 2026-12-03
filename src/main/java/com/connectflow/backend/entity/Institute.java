@@ -1,6 +1,8 @@
 package com.connectflow.backend.entity;
 
+import com.connectflow.backend.security.EncryptedStringConverter;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -49,7 +51,8 @@ public class Institute {
     @Column(name = "branch_count")
     private Integer branchCount;
 
-    @Column(name = "reference_by", length = 150)
+    @Convert(converter = EncryptedStringConverter.class)
+    @Column(name = "reference_by", columnDefinition = "text")
     private String referenceBy;
 
     @Column(name = "reference_from", length = 50)
@@ -73,6 +76,15 @@ public class Institute {
 
     @Column(name = "is_active", nullable = false)
     private Boolean active = true;
+
+    @Column(name = "consent_given")
+    private Boolean consentGiven = true;
+
+    @Column(name = "consent_at")
+    private OffsetDateTime consentAt;
+
+    @Column(name = "retention_expires_at")
+    private OffsetDateTime retentionExpiresAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by")
@@ -235,6 +247,30 @@ public class Institute {
         this.active = active;
     }
 
+    public Boolean getConsentGiven() {
+        return consentGiven;
+    }
+
+    public void setConsentGiven(Boolean consentGiven) {
+        this.consentGiven = consentGiven;
+    }
+
+    public OffsetDateTime getConsentAt() {
+        return consentAt;
+    }
+
+    public void setConsentAt(OffsetDateTime consentAt) {
+        this.consentAt = consentAt;
+    }
+
+    public OffsetDateTime getRetentionExpiresAt() {
+        return retentionExpiresAt;
+    }
+
+    public void setRetentionExpiresAt(OffsetDateTime retentionExpiresAt) {
+        this.retentionExpiresAt = retentionExpiresAt;
+    }
+
     public Employee getCreatedBy() {
         return createdBy;
     }
@@ -266,6 +302,15 @@ public class Institute {
             createdAt = now;
         }
         updatedAt = now;
+        if (consentGiven == null) {
+            consentGiven = true;
+        }
+        if (consentAt == null) {
+            consentAt = now;
+        }
+        if (retentionExpiresAt == null) {
+            retentionExpiresAt = createdAt.plusYears(5);
+        }
     }
 
     @jakarta.persistence.PreUpdate

@@ -1,6 +1,10 @@
 package com.connectflow.backend.entity;
 
+import com.connectflow.backend.security.EncryptedStringConverter;
+import com.connectflow.backend.security.FieldEncryptionUtil;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -25,15 +29,26 @@ public class Employee {
     @Column(name = "employee_id")
     private Long employeeId;
 
-    @Column(name = "full_name", nullable = false, length = 255)
+    @Convert(converter = EncryptedStringConverter.class)
+    @Column(name = "full_name", nullable = false, columnDefinition = "text")
     private String fullName;
 
-    @Column(name = "email", nullable = false, unique = true, length = 255)
+    @Convert(converter = EncryptedStringConverter.class)
+    @Column(name = "email", nullable = false, unique = true, columnDefinition = "text")
     private String email;
 
-    @Column(name = "phone", length = 255)
+    @Column(name = "email_hash", length = 64)
+    private String emailHash;
+
+    @Convert(converter = EncryptedStringConverter.class)
+    @Column(name = "phone", columnDefinition = "text")
     private String phone;
 
+    @Convert(converter = EncryptedStringConverter.class)
+    @Column(name = "date_of_birth", columnDefinition = "text")
+    private String dateOfBirth;
+
+    @JsonIgnore
     @Column(name = "password_hash", length = 255)
     private String passwordHash;
 
@@ -43,6 +58,21 @@ public class Employee {
 
     @Column(name = "is_active", nullable = false)
     private Boolean active = true;
+
+    @Column(name = "consent_given")
+    private Boolean consentGiven = true;
+
+    @Column(name = "consent_at")
+    private OffsetDateTime consentAt;
+
+    @Column(name = "consent_purpose", length = 150)
+    private String consentPurpose = "CRM_OPERATIONS";
+
+    @Column(name = "retention_expires_at")
+    private OffsetDateTime retentionExpiresAt;
+
+    @Column(name = "anonymized_at")
+    private OffsetDateTime anonymizedAt;
 
     @Column(name = "last_login_at")
     private OffsetDateTime lastLoginAt;
@@ -86,6 +116,17 @@ public class Employee {
 
     public void setEmail(String email) {
         this.email = email;
+        if (email != null && !email.isBlank()) {
+            this.emailHash = FieldEncryptionUtil.sha256Hash(email);
+        }
+    }
+
+    public String getEmailHash() {
+        return emailHash;
+    }
+
+    public void setEmailHash(String emailHash) {
+        this.emailHash = emailHash;
     }
 
     public String getPhone() {
@@ -94,6 +135,14 @@ public class Employee {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public String getDateOfBirth() {
+        return dateOfBirth;
+    }
+
+    public void setDateOfBirth(String dateOfBirth) {
+        this.dateOfBirth = dateOfBirth;
     }
 
     public String getPasswordHash() {
@@ -120,6 +169,46 @@ public class Employee {
         this.active = active;
     }
 
+    public Boolean getConsentGiven() {
+        return consentGiven;
+    }
+
+    public void setConsentGiven(Boolean consentGiven) {
+        this.consentGiven = consentGiven;
+    }
+
+    public OffsetDateTime getConsentAt() {
+        return consentAt;
+    }
+
+    public void setConsentAt(OffsetDateTime consentAt) {
+        this.consentAt = consentAt;
+    }
+
+    public String getConsentPurpose() {
+        return consentPurpose;
+    }
+
+    public void setConsentPurpose(String consentPurpose) {
+        this.consentPurpose = consentPurpose;
+    }
+
+    public OffsetDateTime getRetentionExpiresAt() {
+        return retentionExpiresAt;
+    }
+
+    public void setRetentionExpiresAt(OffsetDateTime retentionExpiresAt) {
+        this.retentionExpiresAt = retentionExpiresAt;
+    }
+
+    public OffsetDateTime getAnonymizedAt() {
+        return anonymizedAt;
+    }
+
+    public void setAnonymizedAt(OffsetDateTime anonymizedAt) {
+        this.anonymizedAt = anonymizedAt;
+    }
+
     public OffsetDateTime getLastLoginAt() {
         return lastLoginAt;
     }
@@ -143,10 +232,25 @@ public class Employee {
             createdAt = now;
         }
         updatedAt = now;
+        if (email != null && !email.isBlank()) {
+            emailHash = FieldEncryptionUtil.sha256Hash(email);
+        }
+        if (consentGiven == null) {
+            consentGiven = true;
+        }
+        if (consentAt == null) {
+            consentAt = now;
+        }
+        if (retentionExpiresAt == null) {
+            retentionExpiresAt = createdAt.plusYears(5);
+        }
     }
 
     @jakarta.persistence.PreUpdate
     void updateTimestamp() {
         updatedAt = OffsetDateTime.now(ZoneOffset.UTC);
+        if (email != null && !email.isBlank()) {
+            emailHash = FieldEncryptionUtil.sha256Hash(email);
+        }
     }
 }

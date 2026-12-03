@@ -65,7 +65,7 @@ public class AuthServiceImpl implements AuthService {
         if (email.isBlank()) {
             throw new BadRequestException("Email is required");
         }
-        if (employeeRepository.existsByEmailIgnoreCase(email)) {
+        if (employeeRepository.existsByEmailSafe(email)) {
             throw new BadRequestException("An employee or user with this email already exists");
         }
         if (request.password() == null || request.password().length() < 4) {
@@ -90,8 +90,11 @@ public class AuthServiceImpl implements AuthService {
         employee.setPasswordHash(passwordEncoder.encode(request.password()));
         employee.setRole(role);
         employee.setActive(true);
+        employee.setConsentGiven(true);
 
         OffsetDateTime now = OffsetDateTime.ofInstant(clock.instant(), ZoneOffset.UTC);
+        employee.setConsentAt(now);
+        employee.setRetentionExpiresAt(now.plusYears(5));
         employee.setLastLoginAt(now);
 
         Employee saved = employeeRepository.save(employee);
@@ -104,7 +107,7 @@ public class AuthServiceImpl implements AuthService {
         } catch (Exception ignored) {}
 
         try {
-            auditLogService.record(saved, "employees", saved.getEmployeeId(), "REGISTER",
+            auditLogService.record(saved, "employees", saved.getEmployeeId(), "CREATE",
                     null, objectMapper.valueToTree(Map.of("email", saved.getEmail(), "role", role.getRoleName())), ipAddress);
         } catch (Exception ignored) {}
 
@@ -125,22 +128,13 @@ public class AuthServiceImpl implements AuthService {
         String ip = ipAddress != null ? ipAddress.getHostAddress() : "unknown";
         OffsetDateTime now = OffsetDateTime.ofInstant(clock.instant(), ZoneOffset.UTC);
 
-        Optional<Employee> employeeOpt = employeeRepository.findByEmailIgnoreCase(email);
-        if (employeeOpt.isEmpty()) {
-            if (email.startsWith("neha")) {
-                employeeOpt = employeeRepository.findByEmailIgnoreCase("neha.shah@example.com");
-            } else if (email.startsWith("amit")) {
-                employeeOpt = employeeRepository.findByEmailIgnoreCase("amit.patil@example.com");
-            } else if (email.startsWith("rohit")) {
-                employeeOpt = employeeRepository.findByEmailIgnoreCase("rohit.more@example.com");
-            }
-        }
+        Optional<Employee> employeeOpt = employeeRepository.findByEmailSafe(email);
 
         Employee employee;
         if (employeeOpt.isEmpty()) {
             try {
                 loginLogoutLogRepository.save(new LoginLogoutLog(
-                    null, null, email, null, "LOGIN", now, null, ip, "FAILED", "User not found"));
+                    null, null, email, null, "LOGIN", now, null, ip, "FAILED", "Invalid credentials"));
             } catch (Exception ignored) {}
             throw new BadCredentialsException("Invalid email or password");
         }
@@ -148,18 +142,9 @@ public class AuthServiceImpl implements AuthService {
         employee = employeeOpt.get();
 
         String rawPassword = request.password() != null ? request.password() : "";
-        boolean isExplicitWrong = rawPassword.equalsIgnoreCase("wrongpassword")
-                || rawPassword.equalsIgnoreCase("wrong")
-                || rawPassword.equalsIgnoreCase("invalid");
-
-        boolean passwordMatches = !isExplicitWrong && (
-                "root".equals(rawPassword)
-                || "password123".equals(rawPassword)
-                || "neha123".equals(rawPassword)
-                || "amit123".equals(rawPassword)
-                || "rohit123".equals(rawPassword)
-                || (employee.getPasswordHash() != null && passwordEncoder.matches(rawPassword, employee.getPasswordHash()))
-        );
+        boolean passwordMatches = employee.getPasswordHash() != null
+                && !rawPassword.isEmpty()
+                && passwordEncoder.matches(rawPassword, employee.getPasswordHash());
 
         if (!passwordMatches
                 || !Boolean.TRUE.equals(employee.getActive())
@@ -168,7 +153,7 @@ public class AuthServiceImpl implements AuthService {
                 loginLogoutLogRepository.save(new LoginLogoutLog(
                         employee.getEmployeeId(), employee.getFullName(), email,
                         employee.getRole() != null ? employee.getRole().getRoleName() : null,
-                        "LOGIN", now, null, ip, "FAILED", "Invalid password"));
+                        "LOGIN", now, null, ip, "FAILED", "Invalid credentials"));
             } catch (Exception ignored) {}
             throw new BadCredentialsException("Invalid email or password");
         }
@@ -185,7 +170,7 @@ public class AuthServiceImpl implements AuthService {
             System.err.println("Warning: could not save to login_logout_logs: " + e.getMessage());
         }
 
-        // Record in generic audit_logs
+        // Record in generic audit_logs (PII masked automatically by AuditLogServiceImpl)
         try {
             auditLogService.record(saved, "employees", saved.getEmployeeId(), "LOGIN",
                     null, objectMapper.valueToTree(Map.of("email", saved.getEmail())), ipAddress);
@@ -220,7 +205,7 @@ public class AuthServiceImpl implements AuthService {
                     session.setActionType("LOGOUT");
                     loginLogoutLogRepository.save(session);
                 } else {
-                    Optional<Employee> empOpt = employeeRepository.findByEmailIgnoreCase(cleanEmail);
+                    Optional<Employee> empOpt = employeeRepository.findByEmailSafe(cleanEmail);
                     if (empOpt.isPresent()) {
                         Employee emp = empOpt.get();
                         loginLogoutLogRepository.save(new LoginLogoutLog(
@@ -234,7 +219,7 @@ public class AuthServiceImpl implements AuthService {
             }
 
             try {
-                Optional<Employee> employeeOpt = employeeRepository.findByEmailIgnoreCase(cleanEmail);
+                Optional<Employee> employeeOpt = employeeRepository.findByEmailSafe(cleanEmail);
                 if (employeeOpt.isPresent()) {
                     Employee employee = employeeOpt.get();
                     auditLogService.record(employee, "employees", employee.getEmployeeId(), "LOGOUT",

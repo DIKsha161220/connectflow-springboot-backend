@@ -5,8 +5,10 @@ import com.connectflow.backend.entity.AuditLog;
 import com.connectflow.backend.entity.Employee;
 import com.connectflow.backend.exception.ResourceNotFoundException;
 import com.connectflow.backend.repository.AuditLogRepository;
+import com.connectflow.backend.security.FieldEncryptionUtil;
 import com.connectflow.backend.service.AuditLogService;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,9 +19,11 @@ import java.util.List;
 public class AuditLogServiceImpl implements AuditLogService {
 
     private final AuditLogRepository auditLogRepository;
+    private final ObjectMapper objectMapper;
 
-    public AuditLogServiceImpl(AuditLogRepository auditLogRepository) {
+    public AuditLogServiceImpl(AuditLogRepository auditLogRepository, ObjectMapper objectMapper) {
         this.auditLogRepository = auditLogRepository;
+        this.objectMapper = objectMapper;
     }
 
     @Override
@@ -52,8 +56,8 @@ public class AuditLogServiceImpl implements AuditLogService {
         log.setEntityType(entityType);
         log.setEntityId(entityId);
         log.setAction(action);
-        log.setOldValues(oldValues);
-        log.setNewValues(newValues);
+        log.setOldValues(FieldEncryptionUtil.maskPiiJson(oldValues, objectMapper));
+        log.setNewValues(FieldEncryptionUtil.maskPiiJson(newValues, objectMapper));
         log.setIpAddress(ipAddress);
         auditLogRepository.save(log);
     }

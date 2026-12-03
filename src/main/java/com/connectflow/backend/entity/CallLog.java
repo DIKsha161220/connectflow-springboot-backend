@@ -1,6 +1,8 @@
 package com.connectflow.backend.entity;
 
+import com.connectflow.backend.security.EncryptedStringConverter;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -39,10 +41,12 @@ public class CallLog {
     @Column(name = "call_datetime", nullable = false)
     private OffsetDateTime callDatetime;
 
-    @Column(name = "contact_person", length = 255)
+    @Convert(converter = EncryptedStringConverter.class)
+    @Column(name = "contact_person", columnDefinition = "text")
     private String contactPerson;
 
-    @Column(name = "contact_phone", length = 255)
+    @Convert(converter = EncryptedStringConverter.class)
+    @Column(name = "contact_phone", columnDefinition = "text")
     private String contactPhone;
 
     @Column(name = "call_outcome", nullable = false, length = 255)
@@ -51,7 +55,7 @@ public class CallLog {
     @Column(name = "next_follow_up_at")
     private OffsetDateTime nextFollowUpAt;
 
-    @Column(name = "notes", length = 255)
+    @Column(name = "notes", columnDefinition = "text")
     private String notes;
 
     @Column(name = "created_at", nullable = false)

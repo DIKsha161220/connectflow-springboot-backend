@@ -42,7 +42,10 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     @Transactional(readOnly = true)
     public List<EmployeeResponse> findAll() {
-        return employeeRepository.findAll().stream().map(DtoMapper::employee).toList();
+        return employeeRepository.findAll().stream()
+                .filter(e -> Boolean.TRUE.equals(e.getActive()))
+                .map(DtoMapper::employee)
+                .toList();
     }
 
     @Override
@@ -66,7 +69,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         if (request.password() == null || request.password().isBlank()) {
             throw new BadRequestException("A password is required when creating an employee");
         }
-        if (employeeRepository.existsByEmailIgnoreCase(request.email())) {
+        if (employeeRepository.existsByEmailSafe(request.email())) {
             throw new BadRequestException("An employee with this email already exists");
         }
 
@@ -93,7 +96,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         if (request.email() != null && !request.email().isBlank()) {
             if (!employee.getEmail().equalsIgnoreCase(request.email())
-                    && employeeRepository.existsByEmailIgnoreCase(request.email())) {
+                    && employeeRepository.existsByEmailSafe(request.email())) {
                 throw new BadRequestException("An employee with this email already exists");
             }
             employee.setEmail(request.email().trim().toLowerCase());
@@ -126,7 +129,14 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Transactional
     public void delete(Long employeeId) {
         Employee employee = requireEmployee(employeeId);
-        employeeRepository.delete(employee);
+        EmployeeResponse before = DtoMapper.employee(employee);
+        // Soft-delete for IT Act / SOC 2 offboarding compliance
+        employee.setActive(false);
+        employeeRepository.save(employee);
+        try {
+            auditLogService.record(employee, "employees", employeeId, "DELETE",
+                    objectMapper.valueToTree(before), null, null);
+        } catch (Exception ignored) {}
     }
 
     private Employee requireEmployee(Long employeeId) {

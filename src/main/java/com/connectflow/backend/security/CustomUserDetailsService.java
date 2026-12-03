@@ -20,7 +20,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        Employee employee = employeeRepository.findByEmailIgnoreCase(email)
+        Employee employee = employeeRepository.findByEmailSafe(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Invalid email or password"));
         if (!Boolean.TRUE.equals(employee.getActive())
                 || !Boolean.TRUE.equals(employee.getRole().getActive())) {

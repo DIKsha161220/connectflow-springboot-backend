@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
@@ -19,6 +20,7 @@ public class DefaultEmployeePasswordInitializer {
     private static final Logger log = LoggerFactory.getLogger(DefaultEmployeePasswordInitializer.class);
 
     @Bean
+    @Order(1)
     CommandLineRunner initializeDefaultData(
             RoleRepository roleRepository,
             EmployeeRepository employeeRepository,
@@ -30,7 +32,7 @@ public class DefaultEmployeePasswordInitializer {
                 Role callingRole = safeGetRole(roleRepository, "Calling Team", "Can access assigned institutes and record calls.");
                 Role fieldRole = safeGetRole(roleRepository, "On-field Employee", "Can access assigned institutes and manage visits and calls.");
 
-                // 2. Ensure Default Employees Exist with password 'root'
+                // 2. Ensure Default Employees Exist with BCrypt-hashed password 'root'
                 safeUpsertEmployee(employeeRepository, passwordEncoder, "Amit Patil", "amit.patil@example.com", adminRole);
                 safeUpsertEmployee(employeeRepository, passwordEncoder, "Neha Shah", "neha.shah@example.com", callingRole);
                 safeUpsertEmployee(employeeRepository, passwordEncoder, "Rohit More", "rohit.more@example.com", fieldRole);
@@ -73,7 +75,7 @@ public class DefaultEmployeePasswordInitializer {
             String email,
             Role role) {
         try {
-            Optional<Employee> existing = employeeRepository.findByEmailIgnoreCase(email);
+            Optional<Employee> existing = employeeRepository.findByEmailSafe(email);
             if (existing.isEmpty()) {
                 if (role != null) {
                     Employee emp = new Employee();
@@ -87,12 +89,18 @@ public class DefaultEmployeePasswordInitializer {
                 }
             } else {
                 Employee emp = existing.get();
-                emp.setPasswordHash(passwordEncoder.encode("root"));
-                emp.setActive(true);
+                boolean changed = false;
+                if (emp.getPasswordHash() == null || emp.getPasswordHash().isBlank()) {
+                    emp.setPasswordHash(passwordEncoder.encode("root"));
+                    changed = true;
+                }
                 if (role != null && emp.getRole() == null) {
                     emp.setRole(role);
+                    changed = true;
                 }
-                employeeRepository.save(emp);
+                if (changed) {
+                    employeeRepository.save(emp);
+                }
             }
         } catch (Exception e) {
             log.debug("Notice for {}: {}", email, e.getMessage());
