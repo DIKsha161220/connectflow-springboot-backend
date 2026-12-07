@@ -1897,18 +1897,22 @@
                 display: inline-flex;
             }
             .workspace-header {
-                padding: 8px 14px;
-                height: auto;
+                padding: 10px 14px;
+                height: auto !important;
                 min-height: 52px;
+                flex-shrink: 0 !important;
                 gap: 8px;
                 flex-wrap: wrap;
+                align-items: center;
             }
             .breadcrumb-nav {
                 gap: 6px;
                 font-size: 13px;
+                flex-shrink: 0;
             }
             .header-actions {
                 gap: 8px;
+                flex-wrap: wrap;
             }
             .header-date-badge {
                 display: none !important;
