@@ -3690,14 +3690,25 @@
                 });
             }
 
-            // Team Members
+            // Team Members (Live dynamic Calls & Visits count per employee)
             const teamContainer = document.getElementById('teamMemberList');
             teamContainer.innerHTML = '';
             const colors = ['#3b82f6', '#10b981', '#8b5cf6', '#f59e0b'];
             users.slice(0, 4).forEach((u, idx) => {
                 const color = colors[idx % colors.length];
-                const calls = 18 - (idx * 3);
-                const visits = 5 - (idx * 1);
+                const empName = String(u.name || '').trim().toLowerCase();
+                const empCalls = (calls || []).filter(c => {
+                    if (!c) return false;
+                    const ce = String(c.employee || c.assignedEmployee || '').trim().toLowerCase();
+                    if (empName === 'neha shah' && (ce === 'neha shah' || ce === 'sneha deshmukh')) return true;
+                    return ce === empName;
+                }).length;
+                const empVisits = (visits || []).filter(v => {
+                    if (!v) return false;
+                    const ve = String(v.assignedEmployee || v.employee || '').trim().toLowerCase();
+                    if (empName === 'neha shah' && (ve === 'neha shah' || ve === 'sneha deshmukh')) return true;
+                    return ve === empName;
+                }).length;
                 const item = document.createElement('div');
                 item.className = 'team-member-item';
                 item.innerHTML = `
@@ -3709,8 +3720,8 @@
                         </div>
                     </div>
                     <div class="team-counters">
-                        <div class="team-stat-item">${calls}<small>Calls</small></div>
-                        <div class="team-stat-item">${visits}<small>Visits</small></div>
+                        <div class="team-stat-item">${empCalls}<small>Calls</small></div>
+                        <div class="team-stat-item">${empVisits}<small>Visits</small></div>
                     </div>
                 `;
                 teamContainer.appendChild(item);
