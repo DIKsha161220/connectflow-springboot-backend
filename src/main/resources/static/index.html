@@ -2945,7 +2945,7 @@
                 <!-- Next Follow-up Date & Time -->
                 <div class="form-group">
                     <label>Next Follow-up Date & Time</label>
-                    <input type="text" id="instNextFollowup" placeholder="e.g. 30 Nov 2026 · 10:00 AM or Next Monday">
+                    <input type="datetime-local" id="instNextFollowup" onchange="this.dataset.userExplicitDate='true'">
                 </div>
 
                 <!-- Notes -->
@@ -3145,6 +3145,7 @@
                     <select id="followupCustomer" onchange="handleFollowupCustomerAutofill(this.value)">
                         <!-- Populated dynamically -->
                     </select>
+                    <input type="text" id="followupCustomerInput" placeholder="e.g. COEP Technological University" style="display:none;" oninput="handleFollowupCustomerInputAutofill(this.value)">
                 </div>
 
                 <!-- Follow-up date & time -->
@@ -4170,14 +4171,16 @@
                 if (document.getElementById('instAssignedEmp')) document.getElementById('instAssignedEmp').value = inst.assignedTo || 'Amit Patil';
                 if (document.getElementById('instLeadStatus')) document.getElementById('instLeadStatus').value = inst.leadStatus || 'New';
 
-                // 9. Next Follow-up Date & Time (Autofilled & Editable)
-                if (inst.nextFollowup) {
-                    setVal('instNextFollowup', formatDateTimeForInput(inst.nextFollowup));
-                } else {
-                    const d = new Date();
-                    d.setDate(d.getDate() + 2);
-                    d.setHours(11, 0, 0, 0);
-                    setVal('instNextFollowup', formatDateTimeForInput(d));
+                // 9. Next Follow-up Date & Time (Do not overwrite if user already chose a date!)
+                const instDtEl = document.getElementById('instNextFollowup');
+                if (instDtEl && instDtEl.dataset.userExplicitDate !== 'true') {
+                    if (inst.nextFollowup) {
+                        setVal('instNextFollowup', formatDateTimeForInput(inst.nextFollowup));
+                    } else {
+                        const d = new Date();
+                        d.setHours(11, 0, 0, 0);
+                        setVal('instNextFollowup', formatDateTimeForInput(d));
+                    }
                 }
 
                 // 10. Notes (Autofilled & Editable - up to 1,000 words)
@@ -4218,7 +4221,6 @@
                 setVal('instPincode', '411005');
                 setVal('instRefBy', 'Amit Patil');
                 const d = new Date();
-                d.setDate(d.getDate() + 2);
                 d.setHours(11, 0, 0, 0);
                 setVal('instNextFollowup', formatDateTimeForInput(d));
                 setVal('instNotes', `Requirement and software demonstration inquiry for ${val}. Interested in ConnectFlow CRM solution.`);
@@ -4476,6 +4478,34 @@
                     item.synced = false;
                     setStore('institutes', list);
 
+                    // Sync updated nextFollowup into followups store so Due Today / Upcoming / Overdue updates immediately
+                    if (nextFollowup) {
+                        const followupsList = getStore('followups', []);
+                        const normCust = String(name).trim().toLowerCase();
+                        const normDate = normalizeToDateStr(nextFollowup);
+                        const sameDateExisting = followupsList.find(f =>
+                            f && String(f.customer || '').trim().toLowerCase() === normCust &&
+                            normalizeToDateStr(f.followupDateTime || f.date || f.nextFollowup) === normDate
+                        );
+                        if (sameDateExisting) {
+                            sameDateExisting.followupDateTime = nextFollowup;
+                            sameDateExisting.assignedEmployee = assignedTo || sameDateExisting.assignedEmployee || 'Amit Patil';
+                            sameDateExisting.notes = notes || sameDateExisting.notes || `Follow-up scheduled with ${name}`;
+                            sameDateExisting.status = 'pending';
+                        } else {
+                            followupsList.unshift({
+                                id: Date.now(),
+                                customer: name,
+                                followupDateTime: nextFollowup,
+                                assignedEmployee: assignedTo || 'Amit Patil',
+                                notes: notes || `Follow-up scheduled with ${name}`,
+                                status: 'pending',
+                                createdAt: new Date().toISOString()
+                            });
+                        }
+                        setStore('followups', followupsList);
+                    }
+
                     // Sync with 5173 Web Dashboard storage
                     syncTo5173Dashboard(item, nextFollowup, assignedTo, notes);
                     // Push to PostgreSQL via backend
@@ -4649,15 +4679,15 @@
                 // 3. Autofill Contact Person Dropdown (Editable)
                 populateCallContactPersons(inst, null);
 
-                // 4. Autofill Next Follow-up (Editable)
+                // 4. Autofill Next Follow-up (Default Today, Editable)
                 const nfInput = document.getElementById('callNextFollowup');
                 if (nfInput) {
                     if (inst.nextFollowup) {
                         nfInput.value = formatDateTimeForInput(inst.nextFollowup);
                     } else {
                         const d = new Date();
-                        d.setDate(d.getDate() + 2);
-                        d.setHours(11, 0, 0, 0);
+                        const hrs = d.getHours() + 1 > 23 ? 23 : d.getHours() + 1;
+                        d.setHours(hrs, 0, 0, 0);
                         nfInput.value = formatDateTimeForInput(d);
                     }
                 }
@@ -4676,8 +4706,8 @@
                 const nfInput = document.getElementById('callNextFollowup');
                 if (nfInput && !nfInput.value) {
                     const d = new Date();
-                    d.setDate(d.getDate() + 2);
-                    d.setHours(11, 0, 0, 0);
+                    const hrs = d.getHours() + 1 > 23 ? 23 : d.getHours() + 1;
+                    d.setHours(hrs, 0, 0, 0);
                     nfInput.value = formatDateTimeForInput(d);
                 }
                 const notesInput = document.getElementById('callNotes');
@@ -4909,8 +4939,8 @@
             const nfInput = document.getElementById('callNextFollowup');
             if (nfInput) {
                 const d = new Date();
-                d.setDate(d.getDate() + 2);
-                d.setHours(11, 0, 0, 0);
+                const hrs = d.getHours() + 1 > 23 ? 23 : d.getHours() + 1;
+                d.setHours(hrs, 0, 0, 0);
                 nfInput.value = formatDateTimeForInput(d);
             }
 
@@ -5117,15 +5147,15 @@
                 }
             }
 
-            // 5. Next follow-up date & time
+            // 5. Next follow-up date & time (Default Today)
             const nfInput = document.getElementById('visitNextFollowup');
             if (nfInput) {
                 if (inst && inst.nextFollowup) {
                     nfInput.value = formatDateTimeForInput(inst.nextFollowup);
                 } else {
                     const d = new Date();
-                    d.setDate(d.getDate() + 2);
-                    d.setHours(11, 0, 0, 0);
+                    const hrs = d.getHours() + 1 > 23 ? 23 : d.getHours() + 1;
+                    d.setHours(hrs, 0, 0, 0);
                     nfInput.value = formatDateTimeForInput(d);
                 }
             }
@@ -5300,8 +5330,8 @@
             const nfInput = document.getElementById('visitNextFollowup');
             if (nfInput) {
                 const d = new Date();
-                d.setDate(d.getDate() + 2);
-                d.setHours(11, 0, 0, 0);
+                const hrs = d.getHours() + 1 > 23 ? 23 : d.getHours() + 1;
+                d.setHours(hrs, 0, 0, 0);
                 nfInput.value = formatDateTimeForInput(d);
             }
             const notesInput = document.getElementById('visitNotes');
@@ -5354,6 +5384,27 @@
                     item.purpose = purpose;
                     item.notes = notes;
                     setStore('visits', visitsList);
+                    if (nextFollowup) {
+                        const followupsList = getStore('followups', []);
+                        const normCust = String(customer).trim().toLowerCase();
+                        const normDate = normalizeToDateStr(nextFollowup);
+                        const existingF = followupsList.find(f =>
+                            f && String(f.customer || '').trim().toLowerCase() === normCust &&
+                            normalizeToDateStr(f.followupDateTime || f.date || f.nextFollowup) === normDate
+                        );
+                        if (!existingF) {
+                            followupsList.unshift({
+                                id: Date.now() + 1,
+                                customer,
+                                followupDateTime: nextFollowup,
+                                assignedEmployee: assignedEmployee || 'Amit Patil',
+                                notes: notes || `Follow-up from visit`,
+                                status: 'pending',
+                                createdAt: new Date().toISOString()
+                            });
+                            setStore('followups', followupsList);
+                        }
+                    }
                     addActivity('visit', `Customer visit updated: ${customer}`, `${purpose} • By ${assignedEmployee} • Status: ${status}`, status.toLowerCase() === 'completed' ? 'completed' : 'scheduled');
                     closeModal('modalLogVisit');
                     renderAllViews();
@@ -5383,6 +5434,25 @@
             document.getElementById('statVisits').innerText = curVisits + 1;
 
             if (nextFollowup) {
+                const followupsList = getStore('followups', []);
+                const normCust = String(customer).trim().toLowerCase();
+                const normDate = normalizeToDateStr(nextFollowup);
+                const existingF = followupsList.find(f =>
+                    f && String(f.customer || '').trim().toLowerCase() === normCust &&
+                    normalizeToDateStr(f.followupDateTime || f.date || f.nextFollowup) === normDate
+                );
+                if (!existingF) {
+                    followupsList.unshift({
+                        id: Date.now() + 1,
+                        customer,
+                        followupDateTime: nextFollowup,
+                        assignedEmployee: assignedEmployee || 'Amit Patil',
+                        notes: notes || `Follow-up from visit`,
+                        status: 'pending',
+                        createdAt: new Date().toISOString()
+                    });
+                    setStore('followups', followupsList);
+                }
                 let curF = parseInt(document.getElementById('statFollowups').innerText) || 0;
                 document.getElementById('statFollowups').innerText = curF + 1;
                 document.getElementById('sidebarFollowupCount').innerText = curF + 1;
@@ -5431,8 +5501,8 @@
             }
         }
 
-        function setFollowupQuickDate(type) {
-            const dtInput = document.getElementById('followupDateTime');
+        function setQuickDateInput(inputId, type) {
+            const dtInput = document.getElementById(inputId);
             if (!dtInput) return;
             const now = new Date();
             let d;
@@ -5444,7 +5514,11 @@
             }
             dtInput.value = formatDateTimeForInput(d);
             dtInput.dataset.userExplicitDate = 'true';
-            showToast(type === 'today' ? "✓ Date set to Today (आजची तारीख)!" : "✓ Date set to Tomorrow (उद्याची तारीख)!");
+            showToast(type === 'today' ? "✓ Date set to Today (Due Today)!" : "✓ Date set to Tomorrow (Upcoming)!");
+        }
+
+        function setFollowupQuickDate(type) {
+            setQuickDateInput('followupDateTime', type);
         }
 
         function handleFollowupCustomerAutofill(customerName) {
@@ -5675,7 +5749,9 @@
             let customer = '';
             const custSelect = document.getElementById('followupCustomer');
             const custInput = document.getElementById('followupCustomerInput');
-            if (custSelect && custSelect.value && custSelect.value !== '__NEW__') {
+            if (custInput && custInput.style.display !== 'none' && custInput.value.trim()) {
+                customer = custInput.value.trim();
+            } else if (custSelect && custSelect.value && custSelect.value !== '__NEW__') {
                 customer = custSelect.value.trim();
             } else if (custInput && custInput.value.trim()) {
                 customer = custInput.value.trim();
@@ -5699,12 +5775,15 @@
             const followupsList = getStore('followups', []);
 
             if (editId) {
-                const item = followupsList.find(f => Number(f.id) === Number(editId));
+                const item = followupsList.find(f => String(f.id) === String(editId));
                 if (item) {
                     item.customer = customer;
                     item.followupDateTime = followupDateTime;
                     item.assignedEmployee = assignedEmployee;
                     item.notes = notes;
+                    if (String(item.status || '').toLowerCase() === 'completed' || String(item.status || '').toLowerCase() === 'done') {
+                        item.status = 'pending';
+                    }
                     setStore('followups', followupsList);
                     addActivity('clock', `Follow-up updated: ${customer}`, `Assigned to ${assignedEmployee} • Due: ${followupDateTime.replace('T', ' ')}`, item.status || 'pending');
                     closeModal('modalAddFollowup');
@@ -5955,9 +6034,10 @@
 
                     const dtInput = document.getElementById('instNextFollowup');
                     if (dtInput) {
+                        dtInput.dataset.userExplicitDate = '';
                         const d = new Date();
-                        d.setDate(d.getDate() + 2);
-                        d.setHours(11, 0, 0, 0);
+                        const hrs = d.getHours() + 1 > 23 ? 23 : d.getHours() + 1;
+                        d.setHours(hrs, 0, 0, 0);
                         dtInput.value = formatDateTimeForInput(d);
                     }
 
@@ -6361,16 +6441,21 @@
             callsList.forEach(c => {
                 if (c && c.customer && c.nextFollowup) {
                     const normCust = String(c.customer).trim().toLowerCase();
-                    const normDt = String(c.nextFollowup).trim();
-                    const exists = followupsList.some(f => f && String(f.customer || '').trim().toLowerCase() === normCust && (String(f.followupDateTime || '').includes(normDt.slice(0, 10)) || String(f.followupDateTime || '') === normDt));
+                    const normDate = normalizeToDateStr(c.nextFollowup);
+                    const exists = followupsList.some(f =>
+                        f && String(f.customer || '').trim().toLowerCase() === normCust &&
+                        (normDate
+                            ? normalizeToDateStr(f.followupDateTime || f.date || f.nextFollowup) === normDate
+                            : String(f.followupDateTime || '') === String(c.nextFollowup).trim())
+                    );
                     if (!exists) {
                         followupsList.unshift({
-                            id: Date.now() + Math.floor(Math.random() * 1000),
+                            id: Date.now() + Math.floor(Math.random() * 10000),
                             customer: c.customer,
                             followupDateTime: c.nextFollowup,
                             assignedEmployee: c.employee || 'Amit Patil',
                             notes: c.notes || `Follow-up from call (${c.outcome || 'Interested'})`,
-                            status: 'upcoming',
+                            status: 'pending',
                             createdAt: c.createdAt || new Date().toISOString()
                         });
                         changed = true;
@@ -6378,27 +6463,53 @@
                 }
             });
 
-            // 2. Sync from Institutes
+            // 2. Sync from Visits
+            const visitsList = getStore('visits', []);
+            visitsList.forEach(v => {
+                if (v && v.customer && v.nextFollowup) {
+                    const normCust = String(v.customer).trim().toLowerCase();
+                    const normDate = normalizeToDateStr(v.nextFollowup);
+                    const exists = followupsList.some(f =>
+                        f && String(f.customer || '').trim().toLowerCase() === normCust &&
+                        (normDate
+                            ? normalizeToDateStr(f.followupDateTime || f.date || f.nextFollowup) === normDate
+                            : String(f.followupDateTime || '') === String(v.nextFollowup).trim())
+                    );
+                    if (!exists) {
+                        followupsList.unshift({
+                            id: Date.now() + Math.floor(Math.random() * 10000),
+                            customer: v.customer,
+                            followupDateTime: v.nextFollowup,
+                            assignedEmployee: v.assignedEmployee || 'Amit Patil',
+                            notes: v.notes || `Follow-up from visit`,
+                            status: 'pending',
+                            createdAt: v.createdAt || new Date().toISOString()
+                        });
+                        changed = true;
+                    }
+                }
+            });
+
+            // 3. Sync from Institutes (add if this customer + date isn't already in follow-ups)
             const instList = getStore('institutes', []);
             instList.forEach(inst => {
                 if (inst && inst.name && inst.nextFollowup) {
                     const normCust = String(inst.name).trim().toLowerCase();
-                    const existing = followupsList.find(f => f && String(f.customer || '').trim().toLowerCase() === normCust);
-                    if (existing) {
-                        if (!existing.followupDateTime) {
-                            existing.followupDateTime = inst.nextFollowup;
-                            existing.assignedEmployee = inst.assignedTo || existing.assignedEmployee || 'Amit Patil';
-                            if (inst.notes) existing.notes = inst.notes;
-                            changed = true;
-                        }
-                    } else {
+                    const normDate = normalizeToDateStr(inst.nextFollowup);
+                    const sameDateExisting = followupsList.find(f =>
+                        f && String(f.customer || '').trim().toLowerCase() === normCust &&
+                        (normDate
+                            ? normalizeToDateStr(f.followupDateTime || f.date || f.nextFollowup) === normDate
+                            : String(f.followupDateTime || '') === String(inst.nextFollowup).trim())
+                    );
+                    if (!sameDateExisting) {
                         followupsList.unshift({
-                            id: Date.now() + Math.floor(Math.random() * 1000),
+                            id: Date.now() + Math.floor(Math.random() * 10000),
                             customer: inst.name,
                             followupDateTime: inst.nextFollowup,
                             assignedEmployee: inst.assignedTo || 'Amit Patil',
                             notes: inst.notes || `Follow-up discussion scheduled`,
-                            status: 'upcoming',
+                            status: 'pending',
                             createdAt: inst.createdAt || new Date().toISOString()
                         });
                         changed = true;
@@ -6466,8 +6577,9 @@
             if (matchDMY) {
                 return `${matchDMY[3]}-${String(matchDMY[2]).padStart(2, '0')}-${String(matchDMY[1]).padStart(2, '0')}`;
             }
-            // Try standard Date parsing for e.g. "30 Nov 2026"
-            const parsed = new Date(s);
+            // Try standard Date parsing for e.g. "30 Nov 2026" or "7 Dec 2026 · 10:00 AM"
+            const cleaned = s.replace(/[·•|]/g, ' ').replace(/\s+/g, ' ').trim();
+            const parsed = new Date(cleaned);
             if (!isNaN(parsed.getTime()) && parsed.getFullYear() > 2000) {
                 return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
             }
@@ -6506,6 +6618,21 @@
             const sel = document.getElementById('filterFollowupsStatus');
             if (sel) {
                 sel.value = (sel.value === val) ? '' : val;
+                const searchInput = document.getElementById('searchFollowupsInput');
+                if (searchInput && searchInput.value.trim()) {
+                    const list = getStore('followups', []);
+                    const q = searchInput.value.toLowerCase().trim();
+                    const hasMatchInCat = !sel.value || (list || []).some(f => {
+                        if (!f) return false;
+                        const matchText = String(f.customer || '').toLowerCase().includes(q) ||
+                                          String(f.assignedEmployee || '').toLowerCase().includes(q) ||
+                                          String(f.notes || '').toLowerCase().includes(q);
+                        return matchText && getFollowupDateCategory(f) === sel.value;
+                    });
+                    if (!hasMatchInCat) {
+                        searchInput.value = '';
+                    }
+                }
                 renderFollowupsView();
             }
         }

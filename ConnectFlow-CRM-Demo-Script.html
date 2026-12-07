@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConnectFlow CRM — Demo Reading Script</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f8fafc;
+            color: #111827;
+            margin: 0;
+            padding: 20px 16px 40px;
+            line-height: 1.75;
+            font-size: 16px;
+        }
+        .top-bar {
+            max-width: 780px;
+            margin: 0 auto 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #111827;
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .save-btn {
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .save-btn:hover {
+            background: #1d4ed8;
+        }
+        .doc {
+            max-width: 780px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 34px 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+        h2 {
+            font-size: 19px;
+            color: #0f172a;
+            margin: 22px 0 8px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        h2:first-child {
+            margin-top: 0;
+        }
+        ul, ol {
+            margin: 6px 0 14px 22px;
+            padding: 0;
+        }
+        li {
+            margin-bottom: 6px;
+        }
+        ul ul {
+            margin-top: 4px;
+            margin-bottom: 6px;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #e5e7eb;
+            margin: 18px 0;
+        }
+        code {
+            background: #f1f5f9;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+            font-size: 14.5px;
+        }
+        .step-block {
+            break-inside: avoid;
+        }
+        @page {
+            size: A4;
+            margin: 14mm;
+        }
+        @media print {
+            body {
+                background: #ffffff;
+                padding: 0;
+                font-size: 14px;
+                line-height: 1.65;
+            }
+            .top-bar {
+                display: none !important;
+            }
+            .doc {
+                box-shadow: none;
+                padding: 0;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span><strong>PDF Save:</strong> Button click kara → Destination: <strong>Save as PDF</strong></span>
+        <button class="save-btn" onclick="window.print()">Save as PDF</button>
+    </div>
+
+    <div class="doc">
+
+        <div class="step-block">
+            <h2>1. CRM kya hota hai?</h2>
+            <ul>
+                <li><strong>CRM (Customer Relationship Management)</strong> ek centralized system hai jo customer ke pehle enquiry se lekar deal close hone tak ka poora record <strong>ek hi jagah</strong> manage karta hai.</li>
+                <li>Isme <strong>3 roles</strong> hain: <strong>Amit Patil (Administrative)</strong>, <strong>Neha Shah (Calling Executive)</strong>, aur <strong>Rohit More (Field Executive)</strong> — taaki koi bhi lead ya follow-up miss na ho.</li>
+                <li><strong>Story:</strong> <em>"Maan lijiye hamari company <strong>Banking / Management Software</strong> sell karti hai aur naya customer aaya hai — <strong>Sahyadri Credit Society, Pune</strong>."</em></li>
+            </ul>
+        </div>
+
+        <div class="step-block">
+            <h2>2. Enquiry (Add Institute) → Step 1: Add Institute (🔴 Overdue)</h2>
+            <ul>
+                <li><strong>Business Flow:</strong> Unhe apni 5 branches ke liye Banking/Management software chahiye — yeh lead hamare CRM mein register hoti hai.</li>
+                <li><strong>Form Bharein (<code>+ Add Institute</code>):</strong>
+                    <ul>
+                        <li><strong>Institute Name:</strong> <code>Sahyadri Credit Society</code></li>
+                        <li><strong>Address:</strong> <code>FC Road, Shivajinagar, Haveli, Pune, Maharashtra – 411005</code></li>
+                        <li><strong>3 Contact Persons</strong> <em>(Click <code>+ Add Contact Person</code> 2 baar)</em>:
+                            <ol>
+                                <li><strong>Contact 1 (Primary):</strong> <code>Rajesh Kulkarni</code> | <code>Manager</code> | <code>9822112233</code></li>
+                                <li><strong>Contact 2:</strong> <code>Suresh Deshpande</code> | <code>Accountant</code> | <code>9822445566</code></li>
+                                <li><strong>Contact 3:</strong> <code>Meena Joshi</code> | <code>IT Head</code> | <code>9822778899</code></li>
+                            </ol>
+                        </li>
+                        <li><strong>Reference By:</strong> <code>Amit Patil</code> | <strong>Reference From:</strong> <code>Direct Outreach</code> | <strong>Branches:</strong> <code>5</code></li>
+                        <li><strong>Priority:</strong> <code>High</code> | <strong>Assigned Employee:</strong> <code>Amit Patil</code> | <strong>Lead Status:</strong> <code>New</code></li>
+                        <li><strong>Next Follow-up Date &amp; Time:</strong> <strong><code>2026-12-03T11:00</code></strong> <em>(Kal ki date → 🔴 <code>Overdue</code> banega)</em></li>
+                        <li><strong>Notes (Hindi):</strong> 5 branches ke liye CRM software aur demo chahiye.</li>
+                        <li><strong>Notes <code>{English}</code>:</strong> <code>{Needs CRM software demo for 5 branches.}</code></li>
+                    </ul>
+                </li>
+                <li><strong>Kahan save hua:</strong> Database ke <strong><code>institutes</code></strong> aur <strong><code>institute_contacts</code></strong> table mein save hua → <strong>Institutes Table</strong> mein dikhega (<code>Lead Status: New</code>), <strong>Follow-ups</strong> mein <strong>🔴 <code>Overdue</code></strong> banega, aur <strong>Dashboard</strong> par <code>Total Institutes</code> +1 &amp; <code>Recent Activities</code> update hoga.</li>
+                <li><strong>👉 Ab aage kahan jana hai:</strong> <em>"Ab hum <strong>Call Logs</strong> par chalte hain, jisse <strong>Neha Shah</strong> customer ko pehla call karke interest confirm karengi."</em></li>
+            </ul>
+        </div>
+
+        <div class="step-block">
+            <h2>3. Call (Call Logs) → Step 2: Log a Call (🟡 Due Today)</h2>
+            <ul>
+                <li><strong>Business Flow:</strong> Calling Executive <strong>Neha Shah</strong> call karke puchti hain <em>"Kya aapko software chahiye?"</em> → Manager bolte hain <strong>"Haan, aaj dopahar 3 baje hamare office aakar LIVE DEMO dikhaiye."</strong></li>
+                <li><strong>Form Bharein (<code>+ Log Call</code>):</strong>
+                    <ul>
+                        <li><strong>Customer:</strong> <code>Sahyadri Credit Society</code> | <strong>Call type:</strong> <code>Outgoing</code></li>
+                        <li><strong>Call date &amp; time:</strong> <strong><code>04-12-2026 10:30</code></strong> <em>(Aaj subah)</em></li>
+                        <li><strong>Employee who called:</strong> <code>Neha Shah</code></li>
+                        <li><strong>Contact person called:</strong> <code>Rajesh Kulkarni (Manager)</code> <em>(teeno contacts dropdown mein auto aayenge!)</em></li>
+                        <li><strong>Contact number:</strong> <code>9822112233</code> <em>(auto-fill)</em> | <strong>Call outcome:</strong> <code>Interested</code></li>
+                        <li><strong>Next follow-up date &amp; time:</strong> <strong><code>04-12-2026 15:00</code></strong> <em>(Aaj 3 PM → 🟡 <code>Due Today</code> banega)</em></li>
+                        <li><strong>Call notes (Hindi):</strong> Manager interested hain; aaj 3 baje office demo bulaya hai.</li>
+                        <li><strong>Call notes <code>{English}</code>:</strong> <code>{Manager interested; office demo requested today at 3 PM.}</code></li>
+                    </ul>
+                </li>
+                <li><strong>Kahan save hua:</strong> Database ke <strong><code>call_logs</code></strong> table mein save hua → <strong>Call Logs Table</strong> mein dikhega (<code>Interested</code>), <strong>Follow-ups</strong> mein automatically <strong>🟡 <code>Due Today</code></strong> banega, aur <strong>Dashboard</strong> par <code>Calls Today</code> +1 &amp; <code>Recent Activities</code> update hoga.</li>
+                <li><strong>👉 Ab aage kahan jana hai:</strong> <em>"Aaj 3 baje demo fix ho gaya hai — ab hum <strong>Visits</strong> par chalte hain, jisse <strong>Rohit More</strong> office jaakar live demo denge aur uska record save karenge."</em></li>
+            </ul>
+        </div>
+
+        <div class="step-block">
+            <h2>4. Office Visit (Visits) → Step 3: Record Customer Visit (Aaj: 04 Dec)</h2>
+            <ul>
+                <li><strong>Business Flow:</strong> Field Executive <strong>Rohit More</strong> office jaate hain aur IT Head &amp; Manager ko laptop par software ka live demo dete hain.</li>
+                <li><strong>Form Bharein (<code>+ Record Visit</code>):</strong>
+                    <ul>
+                        <li><strong>Customer / company:</strong> <code>Sahyadri Credit Society (Shivajinagar, Haveli, Pune)</code></li>
+                        <li><strong>Visit date &amp; time:</strong> <strong><code>04-12-2026 15:00</code></strong> <em>(Aaj 3 PM)</em></li>
+                        <li><strong>Contact person met:</strong> <code>Meena Joshi</code> <em>(Contact 3 – IT Head)</em> | <strong>Contact number:</strong> <code>9822778899</code></li>
+                        <li><strong>Assigned employee:</strong> <code>Rohit More</code> | <strong>Visit status:</strong> <code>Scheduled</code> → <strong><code>Completed</code></strong></li>
+                        <li><strong>Next follow-up date &amp; time:</strong> <strong><code>06-12-2026 11:00</code></strong> <em>(2 din baad)</em></li>
+                        <li><strong>Visit notes (Hindi):</strong> IT Head aur Manager ko demo diya; 2 din mein quotation maanga hai.</li>
+                        <li><strong>Visit notes <code>{English}</code>:</strong> <code>{Demo given to IT Head and Manager; quotation requested in 2 days.}</code></li>
+                    </ul>
+                </li>
+                <li><strong>Kahan save hua:</strong> Database ke <strong><code>visits</code></strong> table mein save hua → <strong>Visits Table</strong> mein green <strong><code>Completed</code></strong> pill ke saath dikhega, aur <strong>Dashboard</strong> par <code>Visits</code> +1 &amp; <code>Recent Activities</code> update hoga.</li>
+                <li><strong>👉 Ab aage kahan jana hai:</strong> <em>"Customer ne 2 din mein quotation maanga hai — ab hum <strong>Follow-ups</strong> par chalte hain, jahan quotation reminder schedule karenge aur <strong>teeno cards — Overdue, Due Today, aur Upcoming — ek saath live dikhenge</strong>."</em></li>
+            </ul>
+        </div>
+
+        <div class="step-block">
+            <h2>5. Quotation &amp; Closing (Follow-ups) → Step 4: Schedule Follow-up (🔵 Upcoming)</h2>
+            <ul>
+                <li><strong>Business Flow:</strong> Demo pasand aane ke baad customer <strong>Quotation (price/rate)</strong> maangta hai — Accountant ke saath follow-up karke deal final (<code>Closed</code>) hoti hai.</li>
+                <li><strong>Form Bharein (<code>+ Schedule Follow-up</code>):</strong>
+                    <ul>
+                        <li><strong>Customer:</strong> <code>Sahyadri Credit Society (Shivajinagar, Haveli, Pune)</code></li>
+                        <li><strong>Follow-up date &amp; time:</strong> <strong><code>06-12-2026 11:00</code></strong> <em>(2 din baad → 🔵 <code>Upcoming</code> banega)</em></li>
+                        <li><strong>Assigned employee:</strong> <code>Amit Patil</code></li>
+                        <li><strong>Notes (Hindi):</strong> Accountant Suresh Deshpande ko quotation bhejkar deal confirm karni hai.</li>
+                        <li><strong>Notes <code>{English}</code>:</strong> <code>{Send quotation to Accountant Suresh Deshpande and confirm deal.}</code></li>
+                    </ul>
+                </li>
+                <li><strong>Kahan save hua &amp; Follow-ups Page par kya dikhega:</strong> Database ke <strong><code>follow_ups</code></strong> table mein save hua → teeno cards ek saath live dikhenge:
+                    <ul>
+                        <li><strong>🔴 <code>Overdue</code></strong> = <code>03 Dec</code> <em>(Step 1 – Add Institute se)</em></li>
+                        <li><strong>🟡 <code>Due Today</code></strong> = <code>04 Dec, 3:00 PM</code> <em>(Step 2 – Call Log se)</em></li>
+                        <li><strong>🔵 <code>Upcoming</code></strong> = <code>06 Dec, 11:00 AM</code> <em>(Step 4 – Schedule Follow-up se)</em></li>
+                        <li><em>(Deal Final: Follow-up card par <strong><code>Done</code></strong> click karein → <code>Completed</code> mein jayega; <strong>Institutes → Edit</strong> mein Lead Status <strong><code>Closed</code></strong> kar dein!)</em></li>
+                    </ul>
+                </li>
+                <li><strong>👉 Ab aage kahan jana hai:</strong> <em>"Ab hum <strong>Dashboard</strong> aur <strong>Login Logs</strong> par chalte hain, Manager ke liye final result dekhne."</em></li>
+            </ul>
+        </div>
+
+        <div class="step-block">
+            <h2>6. Final Result — Manager (Amit Patil) ko kya mila? &amp; Conclusion</h2>
+            <ol>
+                <li><strong>🔴 <code>Overdue</code> (<code>03 Dec</code>)</strong> se Manager ko missed leads turant dikh jati hain, koi customer haath se nahi nikalta.</li>
+                <li><strong>🟡 <code>Due Today</code> (<code>04 Dec</code>)</strong> se aaj ka daily target clear rehta hai, aur <strong>🔵 <code>Upcoming</code> (<code>06 Dec</code>)</strong> se quotation aur closing ki advance planning ready rehti hai.</li>
+                <li><strong>Dashboard</strong> par saare live counts (<strong>Total Institutes, Calls Today, Visits, Pending Follow-ups</strong>), <strong>Recent Activities</strong>, aur <strong>Team Overview</strong> (<strong>Amit Patil, Neha Shah, Rohit More</strong>) automatically update hote hain — aur <strong>Login Logs</strong> (<code>login_logout_logs</code> table) se poori security milti hai.</li>
+                <li><strong>Conclusion:</strong> ConnectFlow CRM se Manager ko <strong>zero missed leads, 100% team accountability, aur fast deal closing</strong> — sab kuch ek secure <strong>Spring Boot + PostgreSQL + JWT + Desktop &amp; Cloud</strong> platform par milta hai. Thank you!</li>
+            </ol>
+        </div>
+
+    </div>
+</body>
+</html>

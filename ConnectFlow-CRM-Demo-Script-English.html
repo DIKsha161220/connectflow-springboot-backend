@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConnectFlow CRM — English Demo Reading Script</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f8fafc;
+            color: #111827;
+            margin: 0;
+            padding: 20px 16px 40px;
+            line-height: 1.75;
+            font-size: 16px;
+        }
+        .top-bar {
+            max-width: 780px;
+            margin: 0 auto 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #111827;
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .save-btn {
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .save-btn:hover {
+            background: #1d4ed8;
+        }
+        .doc {
+            max-width: 780px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 34px 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+        h2 {
+            font-size: 19px;
+            color: #0f172a;
+            margin: 22px 0 8px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        h2:first-child {
+            margin-top: 0;
+        }
+        ul, ol {
+            margin: 6px 0 14px 22px;
+            padding: 0;
+        }
+        li {
+            margin-bottom: 6px;
+        }
+        ul ul {
+            margin-top: 4px;
+            margin-bottom: 6px;
+        }
+        code {
+            background: #f1f5f9;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+            font-size: 14.5px;
+        }
+        .step-block {
+            break-inside: avoid;
+        }
+        @page {
+            size: A4;
+            margin: 14mm;
+        }
+        @media print {
+            body {
+                background: #ffffff;
+                padding: 0;
+                font-size: 14px;
+                line-height: 1.65;
+            }
+            .top-bar {
+                display: none !important;
+            }
+            .doc {
+                box-shadow: none;
+                padding: 0;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span><strong>Save as PDF:</strong> Click button → Destination: <strong>Save as PDF</strong></span>
+        <button class="save-btn" onclick="window.print()">Save as PDF</button>
+    </div>
+
+    <div class="doc">
+
+        <div class="step-block">
+            <h2>1. What is CRM?</h2>
+            <ul>
+                <li><strong>CRM (Customer Relationship Management)</strong> is a centralized system that manages the entire customer journey — from the first enquiry to closing the deal — in <strong>one place</strong>.</li>
+                <li>It has <strong>3 roles</strong>: <strong>Amit Patil (Administrative)</strong>, <strong>Neha Shah (Calling Executive)</strong>, and <strong>Rohit More (Field Executive)</strong> — ensuring no lead or follow-up is ever missed.</li>
+                <li><strong>Story:</strong> <em>"Suppose our company sells <strong>Banking / Management Software</strong>, and a new customer approaches us — <strong>Sahyadri Credit Society, Pune</strong>."</em></li>
+            </ul>
+        </div>
+
+        <div class="step-block">
+            <h2>2. Enquiry (Add Institute) → Step 1: Add Institute (🔴 Overdue)</h2>
+            <ul>
+                <li><strong>Business Flow:</strong> They need Banking/Management software for their 5 branches — this lead is registered in our CRM.</li>
+                <li><strong>Fill Form (<code>+ Add Institute</code>):</strong>
+                    <ul>
+                        <li><strong>Institute Name:</strong> <code>Sahyadri Credit Society</code></li>
+                        <li><strong>Address:</strong> <code>FC Road, Shivajinagar, Haveli, Pune, Maharashtra – 411005</code></li>
+                        <li><strong>3 Contact Persons</strong> <em>(Click <code>+ Add Contact Person</code> twice)</em>:
+                            <ol>
+                                <li><strong>Contact 1 (Primary):</strong> <code>Rajesh Kulkarni</code> | <code>Manager</code> | <code>9822112233</code></li>
+                                <li><strong>Contact 2:</strong> <code>Suresh Deshpande</code> | <code>Accountant</code> | <code>9822445566</code></li>
+                                <li><strong>Contact 3:</strong> <code>Meena Joshi</code> | <code>IT Head</code> | <code>9822778899</code></li>
+                            </ol>
+                        </li>
+                        <li><strong>Reference By:</strong> <code>Amit Patil</code> | <strong>Reference From:</strong> <code>Direct Outreach</code> | <strong>Branches:</strong> <code>5</code></li>
+                        <li><strong>Priority:</strong> <code>High</code> | <strong>Assigned Employee:</strong> <code>Amit Patil</code> | <strong>Lead Status:</strong> <code>New</code></li>
+                        <li><strong>Next Follow-up Date &amp; Time:</strong> <strong><code>2026-12-03T11:00</code></strong> <em>(Yesterday → triggers 🔴 <code>Overdue</code>)</em></li>
+                        <li><strong>Notes:</strong> <code>Needs CRM software demo for 5 branches.</code></li>
+                    </ul>
+                </li>
+                <li><strong>Where it saves:</strong> Saved in database tables <strong><code>institutes</code></strong> and <strong><code>institute_contacts</code></strong> → appears in the <strong>Institutes Table</strong> (<code>Lead Status: New</code>), creates <strong>🔴 <code>Overdue</code></strong> in <strong>Follow-ups</strong>, and updates <strong>Dashboard</strong> (<code>Total Institutes</code> +1 &amp; <code>Recent Activities</code>).</li>
+                <li><strong>👉 Next Where to Go:</strong> <em>"Now let's go to <strong>Call Logs</strong>, where <strong>Neha Shah</strong> will make the first call to confirm the customer's interest."</em></li>
+            </ul>
+        </div>
+
+        <div class="step-block">
+            <h2>3. Call (Call Logs) → Step 2: Log a Call (🟡 Due Today)</h2>
+            <ul>
+                <li><strong>Business Flow:</strong> Calling Executive <strong>Neha Shah</strong> calls and asks <em>"Are you looking for management software?"</em> → The Manager replies <strong>"Yes, please visit our office today at 3 PM for a LIVE DEMO."</strong></li>
+                <li><strong>Fill Form (<code>+ Log Call</code>):</strong>
+                    <ul>
+                        <li><strong>Customer:</strong> <code>Sahyadri Credit Society</code> | <strong>Call type:</strong> <code>Outgoing</code></li>
+                        <li><strong>Call date &amp; time:</strong> <strong><code>04-12-2026 10:30</code></strong> <em>(Today morning)</em></li>
+                        <li><strong>Employee who called:</strong> <code>Neha Shah</code></li>
+                        <li><strong>Contact person called:</strong> <code>Rajesh Kulkarni (Manager)</code> <em>(auto-loaded from the 3 contacts!)</em></li>
+                        <li><strong>Contact number:</strong> <code>9822112233</code> <em>(auto-filled)</em> | <strong>Call outcome:</strong> <code>Interested</code></li>
+                        <li><strong>Next follow-up date &amp; time:</strong> <strong><code>04-12-2026 15:00</code></strong> <em>(Today 3 PM → triggers 🟡 <code>Due Today</code>)</em></li>
+                        <li><strong>Call notes:</strong> <code>Manager interested; office demo requested today at 3 PM.</code></li>
+                    </ul>
+                </li>
+                <li><strong>Where it saves:</strong> Saved in database table <strong><code>call_logs</code></strong> → appears in the <strong>Call Logs Table</strong> (<code>Interested</code>), automatically creates <strong>🟡 <code>Due Today</code></strong> in <strong>Follow-ups</strong>, and updates <strong>Dashboard</strong> (<code>Calls Today</code> +1 &amp; <code>Recent Activities</code>).</li>
+                <li><strong>👉 Next Where to Go:</strong> <em>"Now that the demo is confirmed for 3 PM today, let's go to <strong>Visits</strong>, where <strong>Rohit More</strong> will visit the office for the live demo and record the visit."</em></li>
+            </ul>
+        </div>
+
+        <div class="step-block">
+            <h2>4. Office Visit (Visits) → Step 3: Record Customer Visit (Today: 04 Dec)</h2>
+            <ul>
+                <li><strong>Business Flow:</strong> Field Executive <strong>Rohit More</strong> visits the office and gives a live software demo on a laptop to the IT Head and Manager.</li>
+                <li><strong>Fill Form (<code>+ Record Visit</code>):</strong>
+                    <ul>
+                        <li><strong>Customer / company:</strong> <code>Sahyadri Credit Society (Shivajinagar, Haveli, Pune)</code></li>
+                        <li><strong>Visit date &amp; time:</strong> <strong><code>04-12-2026 15:00</code></strong> <em>(Today 3 PM)</em></li>
+                        <li><strong>Contact person met:</strong> <code>Meena Joshi</code> <em>(Contact 3 – IT Head)</em> | <strong>Contact number:</strong> <code>9822778899</code></li>
+                        <li><strong>Assigned employee:</strong> <code>Rohit More</code> | <strong>Visit status:</strong> <code>Scheduled</code> → <strong><code>Completed</code></strong></li>
+                        <li><strong>Next follow-up date &amp; time:</strong> <strong><code>06-12-2026 11:00</code></strong> <em>(In 2 days)</em></li>
+                        <li><strong>Visit notes:</strong> <code>Demo given to IT Head and Manager; quotation requested in 2 days.</code></li>
+                    </ul>
+                </li>
+                <li><strong>Where it saves:</strong> Saved in database table <strong><code>visits</code></strong> → appears in the <strong>Visits Table</strong> with a green <strong><code>Completed</code></strong> pill, and updates <strong>Dashboard</strong> (<code>Visits</code> +1 &amp; <code>Recent Activities</code>).</li>
+                <li><strong>👉 Next Where to Go:</strong> <em>"Since the customer requested a quotation in 2 days, let's go to <strong>Follow-ups</strong>, where we will schedule the quotation reminder and see <strong>all three cards — Overdue, Due Today, and Upcoming — live together</strong>."</em></li>
+            </ul>
+        </div>
+
+        <div class="step-block">
+            <h2>5. Quotation &amp; Closing (Follow-ups) → Step 4: Schedule Follow-up (🔵 Upcoming)</h2>
+            <ul>
+                <li><strong>Business Flow:</strong> After liking the demo, the customer requests a <strong>Quotation (pricing)</strong> — through timely follow-ups with the Accountant, the deal is finalized (<code>Closed</code>).</li>
+                <li><strong>Fill Form (<code>+ Schedule Follow-up</code>):</strong>
+                    <ul>
+                        <li><strong>Customer:</strong> <code>Sahyadri Credit Society (Shivajinagar, Haveli, Pune)</code></li>
+                        <li><strong>Follow-up date &amp; time:</strong> <strong><code>06-12-2026 11:00</code></strong> <em>(In 2 days → triggers 🔵 <code>Upcoming</code>)</em></li>
+                        <li><strong>Assigned employee:</strong> <code>Amit Patil</code></li>
+                        <li><strong>Notes:</strong> <code>Send quotation to Accountant Suresh Deshpande and confirm deal.</code></li>
+                    </ul>
+                </li>
+                <li><strong>Where it saves &amp; What shows on Follow-ups Page:</strong> Saved in database table <strong><code>follow_ups</code></strong> → all three cards show live together:
+                    <ul>
+                        <li><strong>🔴 <code>Overdue</code></strong> = <code>03 Dec</code> <em>(from Step 1 – Add Institute)</em></li>
+                        <li><strong>🟡 <code>Due Today</code></strong> = <code>04 Dec, 3:00 PM</code> <em>(from Step 2 – Call Log)</em></li>
+                        <li><strong>🔵 <code>Upcoming</code></strong> = <code>06 Dec, 11:00 AM</code> <em>(from Step 4 – Schedule Follow-up)</em></li>
+                        <li><em>(Deal Closed: Click <strong><code>Done</code></strong> on the Follow-up card → moves to <code>Completed</code>; in <strong>Institutes → Edit</strong>, update Lead Status to <strong><code>Closed</code></strong>!)</em></li>
+                    </ul>
+                </li>
+                <li><strong>👉 Next Where to Go:</strong> <em>"Now let's go to the <strong>Dashboard</strong> and <strong>Login Logs</strong> to see the final result for the Manager."</em></li>
+            </ul>
+        </div>
+
+        <div class="step-block">
+            <h2>6. Final Result — What the Manager (Amit Patil) Gets &amp; Conclusion</h2>
+            <ol>
+                <li><strong>🔴 <code>Overdue</code> (<code>03 Dec</code>)</strong> immediately alerts the Manager about missed leads so no customer ever slips away.</li>
+                <li><strong>🟡 <code>Due Today</code> (<code>04 Dec</code>)</strong> gives a clear daily target, and <strong>🔵 <code>Upcoming</code> (<code>06 Dec</code>)</strong> keeps quotations and deal closings planned in advance.</li>
+                <li>On the <strong>Dashboard</strong>, all live counts (<strong>Total Institutes, Calls Today, Visits, Pending Follow-ups</strong>), <strong>Recent Activities</strong>, and <strong>Team Overview</strong> (<strong>Amit Patil, Neha Shah, Rohit More</strong>) update automatically — and <strong>Login Logs</strong> (<code>login_logout_logs</code> table) ensures full security auditing.</li>
+                <li><strong>Conclusion:</strong> ConnectFlow CRM gives management <strong>zero missed leads, 100% team accountability, and faster deal closing</strong> — all powered by a secure <strong>Spring Boot + PostgreSQL + JWT + Desktop &amp; Cloud</strong> platform. Thank you!</li>
+            </ol>
+        </div>
+
+    </div>
+</body>
+</html>
