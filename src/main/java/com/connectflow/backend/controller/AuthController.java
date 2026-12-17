@@ -10,6 +10,7 @@ import com.connectflow.backend.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -58,7 +59,19 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.success("Logout successful", "Logged out successfully"));
     }
 
+    @PostMapping("/change-password")
+    public ResponseEntity<ApiResponse<String>> changePassword(
+            @RequestBody Map<String, String> body,
+            Principal principal) {
+        String email = principal != null ? principal.getName() : null;
+        String currentPassword = body != null ? body.get("currentPassword") : null;
+        String newPassword = body != null ? body.get("newPassword") : null;
+        authService.changePassword(email, currentPassword, newPassword);
+        return ResponseEntity.ok(ApiResponse.success("Password changed successfully", "Password changed successfully"));
+    }
+
     @GetMapping("/logs")
+    @PreAuthorize("hasRole('ADMINISTRATIVE')")
     public ResponseEntity<ApiResponse<List<LoginLogoutLog>>> getAuthLogs() {
         return ResponseEntity.ok(ApiResponse.success("Auth logs retrieved", authService.getAuthLogs()));
     }

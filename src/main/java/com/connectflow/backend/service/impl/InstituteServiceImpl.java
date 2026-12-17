@@ -58,26 +58,25 @@ public class InstituteServiceImpl implements InstituteService {
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public Institute requireVisibleEntity(Long instituteId, EmployeePrincipal actor) {
-        Institute institute = null;
-        if (instituteId != null) {
-            institute = instituteRepository.findById(instituteId).orElse(null);
+        if (instituteId == null) {
+            throw new ResourceNotFoundException("Institute not found");
         }
-        if (institute == null) {
-            List<Institute> all = instituteRepository.findAll();
-            if (!all.isEmpty()) {
-                institute = all.get(0);
-            } else {
-                institute = new Institute();
-                institute.setInstituteName("Default Institute");
-                institute.setLeadStatus("New");
-                institute.setPriority("Medium");
-                institute.setActive(true);
-                institute = instituteRepository.save(institute);
-            }
+        Institute institute = instituteRepository.findById(instituteId)
+                .orElseThrow(() -> new ResourceNotFoundException("Institute not found"));
+        if (!canSee(institute, actor)) {
+            throw new AccessDeniedException("You are not authorized to access this institute");
         }
         return institute;
+    }
+
+    private boolean canSee(Institute institute, EmployeePrincipal actor) {
+        if (actor == null || isAdministrative(actor)) {
+            return true;
+        }
+        return institute.getAssignedEmployee() != null
+                && institute.getAssignedEmployee().getEmployeeId().equals(actor.getEmployeeId());
     }
 
     @Override
@@ -130,9 +129,11 @@ public class InstituteServiceImpl implements InstituteService {
     @Override
     @Transactional
     public void delete(Long instituteId, EmployeePrincipal actor) {
-        if (instituteId == null) return;
-        Institute institute = instituteRepository.findById(instituteId).orElse(null);
-        if (institute == null) return;
+        if (instituteId == null) {
+            throw new ResourceNotFoundException("Institute not found");
+        }
+        Institute institute = instituteRepository.findById(instituteId)
+                .orElseThrow(() -> new ResourceNotFoundException("Institute not found"));
         Employee deleter = requireEmployee(actor);
         InstituteResponse oldState = DtoMapper.institute(institute);
         instituteRepository.delete(institute);

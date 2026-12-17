@@ -12,5 +12,6 @@ public interface AuthService {
     LoginResponse login(LoginRequest request, InetAddress ipAddress);
     LoginResponse register(RegisterRequest request, InetAddress ipAddress);
     void logout(String email, InetAddress ipAddress);
+    void changePassword(String email, String currentPassword, String newPassword);
     List<LoginLogoutLog> getAuthLogs();
 }

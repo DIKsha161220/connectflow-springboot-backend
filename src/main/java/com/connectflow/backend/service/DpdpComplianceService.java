@@ -116,7 +116,9 @@ public class DpdpComplianceService {
         try {
             auditLogService.record(null, "institute_contacts", contactId, "UPDATE",
                     null, objectMapper.valueToTree(result), null);
-        } catch (Exception ignored) {}
+        } catch (Exception e) {
+            log.warn("Failed to record erasure audit log for contactId={}", contactId, e);
+        }
 
         return result;
     }
@@ -169,7 +171,9 @@ public class DpdpComplianceService {
         try {
             auditLogService.record(null, "institute_contacts", contactId, "DELETE",
                     null, objectMapper.valueToTree(result), null);
-        } catch (Exception ignored) {}
+        } catch (Exception e) {
+            log.warn("Failed to record erasure audit log for contactId={}", contactId, e);
+        }
 
         return result;
     }
@@ -206,6 +210,8 @@ public class DpdpComplianceService {
         for (Employee emp : expiredEmployees) {
             if (!Boolean.TRUE.equals(emp.getActive())) {
                 emp.setFullName("REDACTED");
+                emp.setEmail("redacted-" + emp.getEmployeeId() + "@invalid");
+                emp.setEmailHash(null);
                 emp.setPhone(null);
                 emp.setDateOfBirth(null);
                 emp.setConsentGiven(false);

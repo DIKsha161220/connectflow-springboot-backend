@@ -13,5 +13,7 @@ public interface FollowUpService {
 
     FollowUpResponse create(FollowUpRequest request, Long actorId, InetAddress ipAddress);
 
+    FollowUpResponse update(Long followUpId, FollowUpRequest request, Long actorId, InetAddress ipAddress);
+
     FollowUpResponse complete(Long followUpId, Long actorId, InetAddress ipAddress);
 }

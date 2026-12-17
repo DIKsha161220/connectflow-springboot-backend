@@ -4,6 +4,24 @@ const $ = (id) => document.getElementById(id);
 const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
 const API_URL = isLocal ? "http://localhost:8080/api" : "/api";
 
+async function authFetch(url, opts = {}) {
+  const token = localStorage.getItem("crm_access_token");
+  const headers = {
+    ...(opts.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+    ...(opts.headers || {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {})
+  };
+  const res = await fetch(url, { ...opts, headers });
+  if (res.status === 401) {
+    localStorage.removeItem("crm_access_token");
+    localStorage.removeItem("crm_auth_user");
+    localStorage.removeItem("crm_user_role");
+    if ($("login-overlay")) $("login-overlay").style.display = "flex";
+    if ($("crm-app-shell")) $("crm-app-shell").style.display = "none";
+  }
+  return res;
+}
+
 // Roles definition
 const roles = {
   admin: {
@@ -260,6 +278,17 @@ function formatDateTime(date) {
   return d.toLocaleDateString("en-IN", {day:"2-digit", month:"short"}) + " · " + d.toLocaleTimeString("en-IN", {hour:"2-digit", minute:"2-digit"});
 }
 
+function toDateTimeLocalValue(val, fallbackStr = "") {
+  if (!val) return fallbackStr;
+  const str = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(str)) return str.slice(0, 16);
+  const parsed = new Date(str.replace(" · ", " "));
+  if (!Number.isNaN(parsed.getTime())) {
+    return new Date(parsed.getTime() - parsed.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  }
+  return fallbackStr;
+}
+
 function showNotice(message) {
   const n = $("notice");
   if (!n) return;
@@ -460,6 +489,7 @@ function autofillWebInstituteFields(name) {
     setField("priority", c.priority || "High");
     setField("owner", c.owner || "Amit Patil");
     setField("status", c.status || "New");
+    if (c.followupDate) setField("followupDate", toDateTimeLocalValue(c.followupDate, ""));
     setField("notes", c.notes || `Requirement and software demonstration inquiry for ${c.name}. Interested in ConnectFlow CRM solution.`);
     if (badge && txt) {
       txt.innerText = `Autofilled details for "${c.name}" (Editable)`;
@@ -496,10 +526,7 @@ function fieldsFor(type, prefill = {}) {
     if (prefill.name && !instOpts.some(o => o.value === prefill.name)) {
       instOpts.splice(1, 0, { value: prefill.name, label: prefill.name });
     }
-    const defaultFutForCust = new Date(Date.now() + 3 * 86400000);
-    defaultFutForCust.setHours(10, 0, 0, 0);
-    const defaultFutFormatted = defaultFutForCust.toLocaleDateString("en-IN", {day:"2-digit", month:"short", year:"numeric"}) + " · 10:00 AM";
-    const initialFollowup = prefill.followupDate || defaultFutFormatted;
+    const initialFollowup = toDateTimeLocalValue(prefill.followupDate, defaultFutStr);
     return [
       (function() {
         const instDatalistOptions = visibleCustomers().map(c=>`<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)} (${escapeHtml([c.village,c.taluka,c.district].filter(Boolean).join(", ")||c.state||"Maharashtra")})</option>`).join("");
@@ -518,7 +545,7 @@ function fieldsFor(type, prefill = {}) {
     field("Priority", "priority", "select", priorityOptions.map(x=>({value:x,label:x})), false, false, "", false, prefill.priority || "High"),
     field("Assigned Employee", "owner", "select", employeeOptions.map(x=>({value:x,label:x})), false, true, "", false, prefill.owner || "Amit Patil"),
     field("Lead Status", "status", "select", statusOptions.map(x=>({value:x,label:x})), false, true, "", false, prefill.status || "New"),
-    field("Next Follow-up Date & Time", "followupDate", "text", [], true, false, "e.g. 30 Nov 2026 · 10:00 AM or Next Monday", false, initialFollowup),
+    field("Next Follow-up Date & Time", "followupDate", "datetime-local", [], true, false, "", false, initialFollowup),
     field("Notes", "notes", "textarea", [], true, false, "e.g. Interested in software demo; asked for quotation", false, prefill.notes || "")
   ].join("");
 
@@ -569,13 +596,9 @@ function openLogCallForCustomer(cOrName) {
   const contact = extractContactInfo(c);
   const now = new Date();
   const nowStr = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  let futStr = "";
-  if (c && c.followupDate) {
-    futStr = c.followupDate.slice(0, 16);
-  } else {
-    const fut = new Date(Date.now() + 3 * 86400000);
-    futStr = new Date(fut.getTime() - fut.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  }
+  const fut = new Date(Date.now() + 3 * 86400000);
+  const defaultFut = new Date(fut.getTime() - fut.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  const futStr = toDateTimeLocalValue(c?.followupDate, defaultFut);
   openDialog("call", {
     customer: c?.name || "",
     callType: "Outgoing",
@@ -608,13 +631,9 @@ function openLogVisitForCustomer(cOrName) {
 
 function openScheduleFollowupForCustomer(cOrName) {
   const c = typeof cOrName === "object" ? cOrName : (customerByName(cOrName) || { name: cOrName });
-  let dtStr = "";
-  if (c && c.followupDate) {
-    dtStr = c.followupDate.slice(0, 16);
-  } else {
-    const fut = new Date(Date.now() + 2 * 86400000);
-    dtStr = new Date(fut.getTime() - fut.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  }
+  const fut = new Date(Date.now() + 2 * 86400000);
+  const defaultDt = new Date(fut.getTime() - fut.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  const dtStr = toDateTimeLocalValue(c?.followupDate, defaultDt);
   openDialog("followup", {
     customer: c?.name || "",
     date: dtStr,
@@ -723,15 +742,52 @@ function renderVisits() {
   }
 }
 
+function resolveFollowupStatus(f) {
+  if (!f) return "Upcoming";
+  const rawStatus = String(f.status || "").trim().toLowerCase();
+  if (rawStatus === "completed" || rawStatus === "done") return "Completed";
+  const rawDate = String(f.date || "").trim();
+  if (!rawDate) {
+    if (rawStatus === "due today" || rawStatus === "due_today") return "Due Today";
+    if (rawStatus === "overdue") return "Overdue";
+    return "Upcoming";
+  }
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  let itemDateStr = "";
+  const ymd = rawDate.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  if (ymd) {
+    itemDateStr = `${ymd[1]}-${String(ymd[2]).padStart(2, "0")}-${String(ymd[3]).padStart(2, "0")}`;
+  } else {
+    const parsed = new Date(rawDate);
+    if (!Number.isNaN(parsed.getTime())) {
+      itemDateStr = `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
+    }
+  }
+  if (!itemDateStr) return f.status || "Upcoming";
+  if (itemDateStr < todayStr) return "Overdue";
+  if (itemDateStr === todayStr) return "Due Today";
+  return "Upcoming";
+}
+
 function renderFollowups() {
   const q = ($("followup-search")?.value || "").toLowerCase();
   const filter = $("followup-filter")?.value || "";
-  const rows = state.followups.filter(f => visibleNames().has(f.customer) && (`${f.customer} ${f.owner} ${f.notes} ${f.status}`).toLowerCase().includes(q) && (!filter || f.status === filter));
-  
-  if ($("due-count")) $("due-count").textContent = state.followups.filter(f => visibleNames().has(f.customer) && f.status === "Due Today").length;
-  if ($("overdue-count")) $("overdue-count").textContent = state.followups.filter(f => visibleNames().has(f.customer) && f.status === "Overdue").length;
-  if ($("upcoming-count")) $("upcoming-count").textContent = state.followups.filter(f => visibleNames().has(f.customer) && f.status === "Upcoming").length;
-  if ($("followup-count")) $("followup-count").textContent = state.followups.filter(f => visibleNames().has(f.customer) && (f.status === "Due Today" || f.status === "Overdue")).length;
+  const visible = state.followups.filter(f => visibleNames().has(f.customer)).map(f => ({ ...f, status: resolveFollowupStatus(f) }));
+  const order = { "Due Today": 0, "Overdue": 1, "Upcoming": 2, "Completed": 3 };
+  const rows = visible
+    .filter(f => (`${f.customer} ${f.owner} ${f.notes} ${f.status}`).toLowerCase().includes(q) && (!filter || f.status === filter))
+    .sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
+
+  if ($("due-count")) $("due-count").textContent = visible.filter(f => f.status === "Due Today").length;
+  if ($("overdue-count")) $("overdue-count").textContent = visible.filter(f => f.status === "Overdue").length;
+  if ($("upcoming-count")) $("upcoming-count").textContent = visible.filter(f => f.status === "Upcoming").length;
+  if ($("completed-count")) $("completed-count").textContent = visible.filter(f => f.status === "Completed").length;
+  if ($("followup-count")) $("followup-count").textContent = visible.filter(f => f.status === "Due Today" || f.status === "Overdue").length;
+
+  document.querySelectorAll("[data-followup-filter]").forEach(card => {
+    card.classList.toggle("active-filter", card.dataset.followupFilter === filter);
+  });
 
   if ($("followups-list")) {
     $("followups-list").innerHTML = rows.map(f => `<div class="followup-card ${f.status==="Overdue"?"is-overdue":""}">
@@ -742,7 +798,7 @@ function renderFollowups() {
         <p>${escapeHtml(f.notes || "No notes")}</p>
       </div>
       <div class="followup-actions">
-        <button class="small-button" data-followup-visit="${escapeHtml(f.customer)}">Visit</button><button class="small-button" data-reschedule-followup="${f.id}">Reschedule</button><button class="small-button" data-followup-call="${escapeHtml(f.customer)}">Log call</button>
+        ${f.status !== "Completed" ? `<button class="small-button" data-complete-followup="${f.id}">✓ Complete</button><button class="small-button" data-followup-visit="${escapeHtml(f.customer)}">Visit</button><button class="small-button" data-reschedule-followup="${f.id}">Reschedule</button><button class="small-button" data-followup-call="${escapeHtml(f.customer)}">Log call</button>` : `<span class="pill pill-blue">Done</span>`}
       </div>
     </div>`).join("") || `<div class="empty-state">No follow-ups found.</div>`;
   }
@@ -887,6 +943,7 @@ function saveRecord(type, data) {
         pinCode: customer.pin,
         priority: customer.priority,
         leadStatus: customer.status,
+        nextFollowUpAt: customer.followupDate ? new Date(customer.followupDate).toISOString() : null,
         notes: customer.notes
       })
     }).catch(() => {});
@@ -1016,7 +1073,7 @@ async function loadLiveBackendData() {
               priority: inst.priority || "Medium",
               owner: inst.assignedEmployeeName || "Amit Patil",
               status: inst.leadStatus || "New",
-              followupDate: inst.nextFollowUpAt ? inst.nextFollowUpAt.slice(0, 16) : "",
+              followupDate: toDateTimeLocalValue(inst.nextFollowUpAt, ""),
               notes: inst.notes || ""
             });
           }
@@ -1283,6 +1340,17 @@ window.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    const followupFilterCard = e.target.closest("[data-followup-filter]");
+    if (followupFilterCard) {
+      const sel = $("followup-filter");
+      if (sel) {
+        const target = followupFilterCard.dataset.followupFilter;
+        sel.value = (sel.value === target) ? "" : target;
+        renderFollowups();
+      }
+      return;
+    }
+
     const complete = e.target.closest("[data-complete-followup]");
     if (complete) {
       const f = state.followups.find(x => x.id === Number(complete.dataset.completeFollowup));
@@ -1326,48 +1394,32 @@ window.addEventListener("DOMContentLoaded", () => {
       const email = $("input-email")?.value.trim() || "";
       const password = $("input-password")?.value || "";
 
-      const fallbackStaff = {
-        "amit.patil@example.com": { fullName: "Amit Patil", email: "amit.patil@example.com", role: "Administrative", accessToken: "token_amit_admin" },
-        "neha.shah@example.com": { fullName: "Neha Shah", email: "neha.shah@example.com", role: "Calling Team", accessToken: "token_neha_calling" },
-        "rohit.more@example.com": { fullName: "Rohit More", email: "rohit.more@example.com", role: "On-field Employee", accessToken: "token_rohit_field" }
-      };
-
       try {
         const res = await fetch(`${API_URL}/auth/login`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email, password }),
-          signal: AbortSignal.timeout(2500)
+          signal: AbortSignal.timeout(10000)
         });
-        const json = await res.json();
-        if (res.ok && json.success) {
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && json.success && json.data && (json.data.token || json.data.accessToken)) {
+          const token = json.data.token || json.data.accessToken;
           const userObj = {
-            fullName: json.data.fullName || "Amit Patil",
+            fullName: json.data.fullName || email,
             email: json.data.email || email,
-            role: json.data.role || "Administrative"
+            role: json.data.role || "Calling Team"
           };
-          localStorage.setItem("crm_access_token", json.data.accessToken || "session_token");
+          localStorage.setItem("crm_access_token", token);
+          localStorage.setItem("crm_user_role", userObj.role);
           localStorage.setItem("crm_auth_user", JSON.stringify(userObj));
-          recordAuditLog("LOGIN", userObj.email, userObj.fullName, userObj.role);
           showLoginMsg("✓ Login successful!", "ok");
           setTimeout(() => renderDashboardForUser(userObj), 300);
           return;
         } else {
-          showLoginMsg(json.message || "Invalid credentials", "err");
+          showLoginMsg(json.message || "Wrong email or password", "err");
         }
       } catch(err) {
-        // Fallback for authorized staff with password "root"
-        if (password === "root" && fallbackStaff[email]) {
-          const user = fallbackStaff[email];
-          localStorage.setItem("crm_access_token", user.accessToken);
-          localStorage.setItem("crm_auth_user", JSON.stringify(user));
-          recordAuditLog("LOGIN", user.email, user.fullName, user.role);
-          showLoginMsg("✓ Login successful!", "ok");
-          setTimeout(() => renderDashboardForUser(user), 300);
-          return;
-        } else {
-          showLoginMsg("Invalid credentials. Default password is 'root'", "err");
-        }
+        showLoginMsg("Server not reachable. Please try again.", "err");
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -1392,15 +1444,19 @@ window.addEventListener("DOMContentLoaded", () => {
       }
 
       try {
-        await fetch(`${API_URL}/auth/logout`, {
+        await authFetch(`${API_URL}/auth/logout`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email: user ? user.email : null })
         });
       } catch(e) {}
 
       localStorage.removeItem("crm_auth_user");
       localStorage.removeItem("crm_access_token");
+      localStorage.removeItem("crm_user_role");
+      localStorage.removeItem("crm_customers");
+      localStorage.removeItem("crm_calls");
+      localStorage.removeItem("crm_visits");
+      localStorage.removeItem("crm_followups");
 
       if ($("login-overlay")) $("login-overlay").style.display = "flex";
       if ($("crm-app-shell")) $("crm-app-shell").style.display = "none";
@@ -1420,7 +1476,7 @@ window.addEventListener("DOMContentLoaded", () => {
       if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:15px; color:#8a96a8;">Loading login logs...</td></tr>';
 
       try {
-        const res = await fetch(`${API_URL}/auth/logs`, { signal: AbortSignal.timeout(2000) });
+        const res = await authFetch(`${API_URL}/auth/logs`, { signal: AbortSignal.timeout(5000) });
         const json = await res.json();
         if (json.success && Array.isArray(json.data) && json.data.length > 0) {
           tbody.innerHTML = json.data.map(l => `<tr>

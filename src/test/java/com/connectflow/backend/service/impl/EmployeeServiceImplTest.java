@@ -61,7 +61,7 @@ class EmployeeServiceImplTest {
         Employee actor = new Employee();
         Role role = new Role();
         when(employeeRepository.findById(1L)).thenReturn(Optional.of(actor));
-        when(employeeRepository.existsByEmailIgnoreCase("test@example.com")).thenReturn(false);
+        // email uniqueness checked via emailHash
         when(roleRepository.findById(2L)).thenReturn(Optional.of(role));
         when(passwordEncoder.encode("secure-password")).thenReturn("$2a$hashed-value");
         when(employeeRepository.save(any(Employee.class)))

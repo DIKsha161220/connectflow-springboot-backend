@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ConnectFlow CRM</title>
-  <link rel="stylesheet" href="./style.css?v=4">
+  <link rel="stylesheet" href="./style.css?v=5">
   <style>
     /* Login Overlay Styles */
     #login-overlay {
@@ -234,9 +234,10 @@
 
         <section id="followups-page" class="page-panel hidden">
           <div class="stats-grid followup-stats">
-            <article class="stat-card compact-stat"><div class="stat-top"><span>Due today</span><span class="stat-icon orange">◷</span></div><div class="stat-value" id="due-count">2</div></article>
-            <article class="stat-card compact-stat"><div class="stat-top"><span>Overdue</span><span class="stat-icon red">!</span></div><div class="stat-value" id="overdue-count">1</div></article>
-            <article class="stat-card compact-stat"><div class="stat-top"><span>Upcoming</span><span class="stat-icon blue">▣</span></div><div class="stat-value" id="upcoming-count">1</div></article>
+            <article class="stat-card compact-stat followup-stat-card" data-followup-filter="Due Today" role="button" tabindex="0" title="Filter by Due today"><div class="stat-top"><span>Due today</span><span class="stat-icon orange">◷</span></div><div class="stat-value" id="due-count">0</div></article>
+            <article class="stat-card compact-stat followup-stat-card" data-followup-filter="Overdue" role="button" tabindex="0" title="Filter by Overdue"><div class="stat-top"><span>Overdue</span><span class="stat-icon red">!</span></div><div class="stat-value" id="overdue-count">0</div></article>
+            <article class="stat-card compact-stat followup-stat-card" data-followup-filter="Upcoming" role="button" tabindex="0" title="Filter by Upcoming"><div class="stat-top"><span>Upcoming</span><span class="stat-icon blue">▣</span></div><div class="stat-value" id="upcoming-count">0</div></article>
+            <article class="stat-card compact-stat followup-stat-card" data-followup-filter="Completed" role="button" tabindex="0" title="Filter by Completed"><div class="stat-top"><span>Completed</span><span class="stat-icon green">✓</span></div><div class="stat-value" id="completed-count">0</div></article>
           </div>
           <div class="toolbar"><label class="search-box"><span>⌕</span><input id="followup-search" type="search" placeholder="Search follow-ups..."></label><select id="followup-filter" aria-label="Filter follow-up status"><option value="">All follow-ups</option><option>Due Today</option><option>Overdue</option><option>Upcoming</option><option>Completed</option></select></div>
           <article class="panel"><div class="panel-heading"><div><h2>Follow-up schedule</h2><p>Stay on top of your next customer call</p></div></div><div id="followups-list" class="followup-list"></div></article>
@@ -292,7 +293,7 @@
   </dialog>
 
   <!-- ORIGINAL APP SCRIPT -->
-  <script src="app.js"></script>
+  <script src="app.js?v=4"></script>
   <script>document.getElementById("close-detail-dialog").addEventListener("click",()=>document.getElementById("institute-detail-dialog").close());</script>
 
   <!-- ================= 4. AUTH & ROLE MANAGEMENT SCRIPT ================= -->

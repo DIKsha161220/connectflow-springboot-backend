@@ -12,9 +12,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -53,6 +54,19 @@ public class FollowUpController {
                 "Follow-up created",
                 followUpService.create(
                         request, actorId, ipAddressResolver.from(servletRequest))));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse<FollowUpResponse>> update(
+            @PathVariable("id") Long id,
+            @RequestBody FollowUpRequest request,
+            @AuthenticationPrincipal EmployeePrincipal actor,
+            HttpServletRequest servletRequest) {
+        Long actorId = actor != null ? actor.getEmployeeId() : null;
+        return ResponseEntity.ok(ApiResponse.success(
+                "Follow-up updated",
+                followUpService.update(
+                        id, request, actorId, ipAddressResolver.from(servletRequest))));
     }
 
     @PatchMapping("/{id}/complete")

@@ -77,7 +77,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     ResponseEntity<ApiResponse<Void>> handleGeneralException(Exception exception) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.failure(exception.getMessage() != null ? exception.getMessage() : "Internal server error occurred"));
+                .body(ApiResponse.failure("Something went wrong. Reference: " + java.util.UUID.randomUUID().toString().substring(0, 6)));
     }
 
 }

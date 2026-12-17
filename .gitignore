@@ -5,3 +5,9 @@ dist/
 .vscode/
 *.iml
 .env
+*.log
+*.zip
+*.exe
+data/
+android/.gradle/
+android/build/

@@ -1481,10 +1481,12 @@
         /* Follow-up Cards matching Screenshot 4 */
         .followup-cards-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 16px;
         }
         .followup-metric-card {
+            cursor: pointer;
+            transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
             background: #ffffff;
             border: 1px solid var(--border-color);
             border-radius: var(--radius-lg);
@@ -1504,6 +1506,9 @@
             font-weight: 600;
             color: #64748b;
         }
+        .followup-metric-card:hover { border-color: #93c5fd; box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+        .followup-metric-card.active-filter { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16); background: #f8fbff; }
+        @media (max-width: 960px) { .followup-cards-grid { grid-template-columns: repeat(2, 1fr); } }
         .followup-item-card {
             background: #ffffff;
             border: 1px solid var(--border-color);
@@ -2205,7 +2210,7 @@
 
                     <!-- 3 Stat Cards Row matching Screenshot 4 -->
                     <div class="followup-cards-grid">
-                        <div class="followup-metric-card">
+                        <div class="followup-metric-card" data-followup-cat="due_today" onclick="setFollowupFilter('due_today')" title="Filter by Due today">
                             <div>
                                 <div class="f-label">Due today</div>
                                 <div class="f-val" id="followupDueToday">0</div>
@@ -2214,7 +2219,7 @@
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                             </div>
                         </div>
-                        <div class="followup-metric-card">
+                        <div class="followup-metric-card" data-followup-cat="overdue" onclick="setFollowupFilter('overdue')" title="Filter by Overdue">
                             <div>
                                 <div class="f-label">Overdue</div>
                                 <div class="f-val" id="followupOverdue">0</div>
@@ -2223,13 +2228,22 @@
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
                             </div>
                         </div>
-                        <div class="followup-metric-card">
+                        <div class="followup-metric-card" data-followup-cat="upcoming" onclick="setFollowupFilter('upcoming')" title="Filter by Upcoming">
                             <div>
                                 <div class="f-label">Upcoming</div>
                                 <div class="f-val" id="followupUpcoming">1</div>
                             </div>
                             <div class="kpi-icon-wrap blue">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                            </div>
+                        </div>
+                        <div class="followup-metric-card" data-followup-cat="completed" onclick="setFollowupFilter('completed')" title="Filter by Completed">
+                            <div>
+                                <div class="f-label">Completed</div>
+                                <div class="f-val" id="followupCompleted">0</div>
+                            </div>
+                            <div class="kpi-icon-wrap" style="background:#ecfdf5; color:#10b981;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
                             </div>
                         </div>
                     </div>
@@ -2241,6 +2255,8 @@
                         </div>
                         <select class="search-filter-select" id="filterFollowupsStatus" onchange="renderFollowupsView()">
                             <option value="">All follow-ups</option>
+                            <option value="due_today">Due Today</option>
+                            <option value="overdue">Overdue</option>
                             <option value="upcoming">Upcoming</option>
                             <option value="completed">Completed</option>
                         </select>
@@ -4342,6 +4358,37 @@
             });
         }
 
+        function getFollowupDateCategory(f) {
+            if (!f) return 'upcoming';
+            const st = String(f.status || '').toLowerCase().trim();
+            if (st === 'completed' || st === 'done') return 'completed';
+            const raw = f.followupDateTime || f.date || '';
+            if (!raw) return 'upcoming';
+            const now = new Date();
+            const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            let itemDateStr = '';
+            const ymd = String(raw).trim().match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+            if (ymd) {
+                itemDateStr = `${ymd[1]}-${String(ymd[2]).padStart(2, '0')}-${String(ymd[3]).padStart(2, '0')}`;
+            } else {
+                const parsed = new Date(raw);
+                if (!isNaN(parsed.getTime())) {
+                    itemDateStr = `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
+                }
+            }
+            if (!itemDateStr) return 'upcoming';
+            if (itemDateStr < todayStr) return 'overdue';
+            if (itemDateStr === todayStr) return 'due_today';
+            return 'upcoming';
+        }
+
+        function setFollowupFilter(val) {
+            const sel = document.getElementById('filterFollowupsStatus');
+            if (!sel) return;
+            sel.value = (sel.value === val) ? '' : val;
+            renderFollowupsView();
+        }
+
         function renderFollowupsView() {
             const list = getStore('followups', []);
             const filterText = (document.getElementById('searchFollowupsInput')?.value || '').toLowerCase();
@@ -4349,22 +4396,38 @@
             const container = document.getElementById('followupsListContainer');
             if (!container) return;
 
-            const filtered = list.filter(f => {
-                const matchText = (f.customer || '').toLowerCase().includes(filterText) || (f.assignedEmployee || '').toLowerCase().includes(filterText);
-                const matchStatus = !filterStatus || (f.status || 'upcoming').toLowerCase() === filterStatus;
-                return matchText && matchStatus;
+            let dueTodayCount = 0;
+            let overdueCount = 0;
+            let upcomingCount = 0;
+            let completedCount = 0;
+            list.forEach(f => {
+                const cat = getFollowupDateCategory(f);
+                if (cat === 'due_today') dueTodayCount++;
+                else if (cat === 'overdue') overdueCount++;
+                else if (cat === 'upcoming') upcomingCount++;
+                else if (cat === 'completed') completedCount++;
             });
 
-            const upcomingCount = list.filter(f => (f.status || 'upcoming').toLowerCase() !== 'completed').length;
-            if (document.getElementById('followupUpcoming')) {
-                document.getElementById('followupUpcoming').innerText = upcomingCount;
-            }
-            if (document.getElementById('statFollowups')) {
-                document.getElementById('statFollowups').innerText = upcomingCount;
-            }
-            if (document.getElementById('sidebarFollowupCount')) {
-                document.getElementById('sidebarFollowupCount').innerText = upcomingCount;
-            }
+            if (document.getElementById('followupDueToday')) document.getElementById('followupDueToday').innerText = dueTodayCount;
+            if (document.getElementById('followupOverdue')) document.getElementById('followupOverdue').innerText = overdueCount;
+            if (document.getElementById('followupUpcoming')) document.getElementById('followupUpcoming').innerText = upcomingCount;
+            if (document.getElementById('followupCompleted')) document.getElementById('followupCompleted').innerText = completedCount;
+
+            document.querySelectorAll('#view-followups [data-followup-cat]').forEach(card => {
+                card.classList.toggle('active-filter', card.getAttribute('data-followup-cat') === filterStatus);
+            });
+
+            const pendingTotal = dueTodayCount + overdueCount + upcomingCount;
+            if (document.getElementById('statFollowups')) document.getElementById('statFollowups').innerText = pendingTotal;
+            if (document.getElementById('sidebarFollowupCount')) document.getElementById('sidebarFollowupCount').innerText = dueTodayCount + overdueCount;
+
+            const order = { due_today: 0, overdue: 1, upcoming: 2, completed: 3 };
+            const filtered = list.filter(f => {
+                const matchText = (f.customer || '').toLowerCase().includes(filterText) || (f.assignedEmployee || '').toLowerCase().includes(filterText) || (f.notes || '').toLowerCase().includes(filterText);
+                const cat = getFollowupDateCategory(f);
+                const matchStatus = !filterStatus || cat === filterStatus;
+                return matchText && matchStatus;
+            }).sort((a, b) => (order[getFollowupDateCategory(a)] ?? 9) - (order[getFollowupDateCategory(b)] ?? 9));
 
             container.innerHTML = '';
             if (filtered.length === 0) {
@@ -4375,9 +4438,10 @@
             filtered.forEach(f => {
                 const card = document.createElement('div');
                 card.className = 'followup-item-card';
-                const isCompleted = f.status === 'completed';
-                const tagClass = isCompleted ? 'completed' : 'scheduled';
-                const tagText = isCompleted ? 'Completed' : 'Upcoming';
+                const cat = getFollowupDateCategory(f);
+                const isCompleted = cat === 'completed';
+                const tagClass = isCompleted ? 'completed' : (cat === 'overdue' ? 'cancelled' : (cat === 'due_today' ? 'callback' : 'scheduled'));
+                const tagText = isCompleted ? 'Completed' : (cat === 'overdue' ? 'Overdue' : (cat === 'due_today' ? 'Due Today' : 'Upcoming'));
                 const displayTime = f.followupDateTime ? f.followupDateTime.replace('T', ' • ') : '19 Nov • 05:34 am';
 
                 card.innerHTML = `
@@ -4395,7 +4459,7 @@
                         </div>
                     </div>
                     <div class="f-actions-group">
-                        ${!isCompleted ? `<button class="f-btn-action complete" onclick="completeFollowup(${f.id})">&#10003; Complete</button>` : ''}
+                        ${!isCompleted ? `<button class="f-btn-action complete" onclick="completeFollowup(${f.id})">&#10003; Complete</button>` : '<span class="status-pill completed" style="font-size:11px;">Done</span>'}
                         <button class="f-btn-action" onclick="openLogCallFor('${f.customer}')">Log call</button>
                     </div>
                 `;

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ConnectFlow CRM — Presentation &amp; Interview Notes</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; color: #1e293b; max-width: 880px; margin: 24px auto; padding: 0 20px; line-height: 1.6; }
+    h1 { color: #1d4ed8; border-bottom: 2px solid #1d4ed8; padding-bottom: 8px; font-size: 22px; }
+    h2 { color: #0f172a; margin-top: 20px; font-size: 16px; background: #f1f5f9; padding: 6px 10px; border-left: 4px solid #2563eb; }
+    ul, ol { margin: 8px 0 14px 22px; }
+    li { margin-bottom: 6px; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 14px; }
+    th, td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; }
+    th { background: #eff6ff; color: #1e3a8a; }
+    @media print { body { margin: 10px; } }
+  </style>
+</head>
+<body>
+  <h1>ConnectFlow CRM — Presentation &amp; Interview Notes</h1>
+
+  <h2>1. What is CRM?</h2>
+  <p><strong>CRM (Customer Relationship Management)</strong> is a centralized system used to manage institute/customer details, employee activities, calls, visits, and follow-ups in one place so that no lead or follow-up is missed.</p>
+
+  <h2>2. Tech Stack</h2>
+  <ul>
+    <li><strong>Backend:</strong> Java 17 + Spring Boot (REST APIs, JWT Authentication, Spring Security)</li>
+    <li><strong>Frontend:</strong> HTML, CSS, JavaScript (Vite) / Standalone Desktop UI</li>
+    <li><strong>Database:</strong> PostgreSQL (<code>connectflow_crm</code>)</li>
+  </ul>
+
+  <h2>3. How Does the Project Work? (Step-by-Step Flow)</h2>
+  <ol>
+    <li><strong>Login:</strong> The user logs in with Email and Password.</li>
+    <li><strong>Verify &amp; JWT:</strong> The backend verifies the credentials and generates a <strong>JWT Token</strong>.</li>
+    <li><strong>Role Access (RBAC):</strong> Based on the token, the user gets access according to their Role (Administrative, Calling Team, On-field Employee).</li>
+    <li><strong>API Request:</strong> The frontend sends API requests to the Spring Boot backend with <code>Authorization: Bearer &lt;token&gt;</code>.</li>
+    <li><strong>Database &amp; Dashboard:</strong> The backend fetches data from PostgreSQL and returns JSON to the frontend, which displays it on the <strong>Dashboard</strong>.</li>
+  </ol>
+
+  <h2>4. My Work in This Project</h2>
+  <ul>
+    <li>Designed and created the <strong>8 core tables</strong> in PostgreSQL to store project data.</li>
+    <li>Created Java <strong>Entity</strong> classes to map database tables with the backend.</li>
+    <li>Worked on <strong>Repository</strong> and <strong>Service</strong> layers to manage database operations and business logic.</li>
+    <li>Developed <strong>REST APIs</strong> to connect frontend and backend, including the Login API and password verification.</li>
+    <li>Implemented <strong>JWT Token</strong> generation and configured <strong>Spring Security</strong> to protect the application.</li>
+    <li>Tested APIs using <strong>Postman</strong> and integrated backend data with the frontend Dashboard.</li>
+  </ul>
+
+  <h2>5. Main Modules / 8 Database Tables</h2>
+  <table>
+    <tr><th>Table / Module</th><th>Purpose</th></tr>
+    <tr><td><code>roles</code></td><td>Manages user roles (Administrative, Calling Team, On-field Employee)</td></tr>
+    <tr><td><code>employees</code></td><td>Stores employee information and login credentials</td></tr>
+    <tr><td><code>institutes</code></td><td>Stores institute/lead details and assigned employee</td></tr>
+    <tr><td><code>institute_contacts</code></td><td>Stores contact person details for each institute</td></tr>
+    <tr><td><code>call_logs</code></td><td>Maintains call records and outcomes</td></tr>
+    <tr><td><code>visits</code></td><td>Maintains on-field institute visit records</td></tr>
+    <tr><td><code>follow_ups</code></td><td>Tracks Overdue, Due Today, Upcoming, and Completed follow-ups</td></tr>
+    <tr><td><code>audit_logs</code></td><td>Maintains activity records for security and tracking</td></tr>
+  </table>
+
+  <h2>6. Frontend &amp; Backend Files (Architecture Details)</h2>
+  <ul>
+    <li><strong><code>index.html</code> &amp; <code>style.css</code>:</strong> Complete UI structure and styling (Sidebar: Dashboard, Customers, Call Logs, Visits, Follow-ups; Topbar stats cards).</li>
+    <li><strong><code>app.js</code>:</strong> Handles role switching (Admin, Calling, Field), search filters, metrics calculation, and <code>fetch()</code> calls with <code>Bearer JWT token</code> to the Spring Boot backend.</li>
+    <li><strong><code>entity/</code> (Database Models):</strong> Each Java class maps to a PostgreSQL table using <code>@Entity</code> (<code>Institute.java</code>, <code>Employee.java</code>, <code>Role.java</code>, <code>CallLog.java</code>, <code>Visit.java</code>, <code>FollowUp.java</code>, <code>AuditLog.java</code>).</li>
+    <li><strong><code>repository/</code>:</strong> Uses <code>JpaRepository</code> to provide SQL operations automatically (<code>save()</code>, <code>findAll()</code>, <code>findById()</code>, <code>delete()</code>).</li>
+    <li><strong><code>controller/</code>:</strong> Accepts incoming HTTP requests from the frontend and returns JSON responses (<code>AuthController</code>, <code>DashboardController</code>, <code>InstituteController</code>, <code>CallLogController</code>, <code>VisitController</code>, <code>FollowUpController</code>).</li>
+    <li><strong><code>security/</code>:</strong> <code>JwtService</code> (generates/validates JWT tokens), <code>JwtAuthenticationFilter</code> (validates <code>Bearer &lt;token&gt;</code> on every request), and <code>SecurityConfig</code> (URL security rules and CORS).</li>
+    <li><strong><code>dto/</code>:</strong> Transfers request/response data between frontend and backend (<code>LoginRequest</code>, <code>DashboardResponse</code>, <code>InstituteRequest</code>).</li>
+    <li><strong><code>application.properties</code>, <code>pom.xml</code> &amp; <code>Dockerfile</code>:</strong> PostgreSQL connection config, Maven dependencies (Web, JPA, Security), and multi-stage Docker build (Java 17).</li>
+  </ul>
+
+  <h2>7. Important Interview Q&amp;A</h2>
+  <ul>
+    <li><strong>Why Spring Boot?</strong> It makes backend development faster and easier, and simplifies creating REST APIs and connecting to PostgreSQL.</li>
+    <li><strong>What is REST API?</strong> A standard way for two applications (Frontend and Backend) to communicate using HTTP requests and JSON responses.</li>
+    <li><strong>Why PostgreSQL?</strong> It is a reliable relational database that safely stores, manages, and retrieves structured CRM data.</li>
+    <li><strong>What is JWT Authentication?</strong> JSON Web Token — generated after successful login to verify the user on every subsequent API request.</li>
+    <li><strong>What is RBAC?</strong> Role-Based Access Control — restricts access by role (Administrative, Calling Team, On-field Employee).</li>
+    <li><strong>Purpose of Dashboard:</strong> Provides a real-time overview of the entire system (Total Institutes, Calls Today, Visits, Pending Follow-ups) in one place.</li>
+  </ul>
+</body>
+</html>

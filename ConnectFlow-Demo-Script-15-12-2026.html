@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ConnectFlow CRM — Master Demo Script (15-12-2026)</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; color: #1e293b; max-width: 850px; margin: 24px auto; padding: 0 20px; line-height: 1.55; }
+    h1 { color: #1d4ed8; border-bottom: 2px solid #1d4ed8; padding-bottom: 8px; font-size: 22px; }
+    h2 { color: #0f172a; margin-top: 22px; font-size: 17px; background: #f1f5f9; padding: 6px 10px; border-left: 4px solid #2563eb; }
+    ul { margin: 8px 0 14px 20px; }
+    li { margin-bottom: 5px; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+    .blue { background: #dbeafe; color: #1d4ed8; }
+    .yellow { background: #fef3c7; color: #b45309; }
+    @media print { body { margin: 10px; } }
+  </style>
+</head>
+<body>
+  <h1>ConnectFlow CRM — Step-by-Step Master Demo Script (15-12-2026)</h1>
+
+  <h2>1. CRM क्या होता है?</h2>
+  <ul>
+    <li><strong>CRM (Customer Relationship Management)</strong> एक centralized system है जो customer के पहले enquiry से लेकर deal close होने तक का पूरा record एक ही जगह manage करता है।</li>
+    <li><strong>3 Roles:</strong> <strong>Amit Patil</strong> (Administrative), <strong>Neha Shah</strong> (Calling Team), और <strong>Rohit More</strong> (On-field Employee)।</li>
+    <li><strong>Story:</strong> <em>"मान लीजिए हमारी company Education / Management Software sell करती है और नया customer आया है — <strong>Deccan Education Trust, Pune</strong>।"</em></li>
+  </ul>
+
+  <h2>2. Enquiry (Add Institute) → Step 1: Add Institute <span class="badge blue">Upcoming</span></h2>
+  <ul>
+    <li><strong>Institute Name:</strong> <code>Deccan Education Trust</code></li>
+    <li><strong>Address:</strong> <code>Karve Road, Kothrud, Haveli, Pune, Maharashtra - 411038</code></li>
+    <li><strong>3 Contact Persons:</strong>
+      <ul>
+        <li>1. <code>Prakash Joshi</code> | <code>Principal</code> | <code>9823011223</code> (Primary)</li>
+        <li>2. <code>Sunita Kulkarni</code> | <code>Accountant</code> | <code>9823044556</code></li>
+        <li>3. <code>Vikram Deshmukh</code> | <code>IT Coordinator</code> | <code>9823077889</code></li>
+      </ul>
+    </li>
+    <li><strong>Reference By:</strong> <code>Amit Patil</code> | <strong>Reference From:</strong> <code>Employee</code> | <strong>Branches:</strong> <code>4</code></li>
+    <li><strong>Priority:</strong> <code>High</code> | <strong>Assigned Employee:</strong> <code>Amit Patil</code> | <strong>Lead Status:</strong> <code>New</code></li>
+    <li><strong>Next Follow-up Date &amp; Time:</strong> <code>2026-12-16T11:00</code> (16 Dec → Upcoming बनेगा)</li>
+    <li><strong>Notes:</strong> <code>Needs CRM software demo for 4 campuses.</code></li>
+    <li><strong>कहाँ सेव हुआ:</strong> <code>institutes</code> और <code>institute_contacts</code> टेबल में। Dashboard पर <code>Total Institutes +1</code> होगा।</li>
+  </ul>
+
+  <h2>3. Call (Call Logs) → Step 2: Log a Call <span class="badge yellow">Due Today</span></h2>
+  <ul>
+    <li><strong>Customer:</strong> <code>Deccan Education Trust</code> | <strong>Call Type:</strong> <code>Outgoing</code></li>
+    <li><strong>Call Date &amp; Time:</strong> <code>15-12-2026 10:30</code> (आज सुबह)</li>
+    <li><strong>Contact Person:</strong> <code>Prakash Joshi (Principal)</code> (<code>9823011223</code>)</li>
+    <li><strong>Call Outcome:</strong> <code>Interested</code></li>
+    <li><strong>Next Follow-up Date &amp; Time:</strong> <code>15-12-2026 15:00</code> (आज 3 PM → Due Today बनेगा)</li>
+    <li><strong>Call Notes:</strong> <code>Principal interested; campus demo requested today at 3 PM.</code></li>
+    <li><strong>कहाँ सेव हुआ:</strong> <code>call_logs</code> और <code>follow_ups</code> टेबल में। Dashboard पर <code>Calls Today +1</code> होगा।</li>
+  </ul>
+
+  <h2>4. Office Visit (Visits) → Step 3: Record Visit (आज: 15-12-2026)</h2>
+  <ul>
+    <li><strong>Customer:</strong> <code>Deccan Education Trust</code></li>
+    <li><strong>Visit Date &amp; Time:</strong> <code>15-12-2026 15:00</code> (आज 3 PM)</li>
+    <li><strong>Contact Person Met:</strong> <code>Vikram Deshmukh (IT Coordinator)</code> (<code>9823077889</code>)</li>
+    <li><strong>Assigned Employee:</strong> <code>Rohit More</code> | <strong>Visit Status:</strong> <code>Completed</code></li>
+    <li><strong>Next Follow-up Date &amp; Time:</strong> <code>17-12-2026 11:00</code> (2 दिन बाद)</li>
+    <li><strong>Visit Notes:</strong> <code>Demo given to IT Coordinator and Principal; quotation requested in 2 days.</code></li>
+    <li><strong>कहाँ सेव हुआ:</strong> <code>visits</code> टेबल में। Dashboard पर <code>Visits +1</code> होगा।</li>
+  </ul>
+
+  <h2>5. Quotation &amp; Closing (Follow-ups) → Step 4: Schedule Follow-up <span class="badge blue">Upcoming</span></h2>
+  <ul>
+    <li><strong>Customer:</strong> <code>Deccan Education Trust</code></li>
+    <li><strong>Follow-up Date &amp; Time:</strong> <code>17-12-2026 11:00</code> (2 दिन बाद → Upcoming बनेगा)</li>
+    <li><strong>Assigned Employee:</strong> <code>Amit Patil</code></li>
+    <li><strong>Notes:</strong> <code>Send quotation to Accountant Sunita Kulkarni and confirm deal.</code></li>
+    <li><em>Deal Final होने पर Follow-up card पर <strong>Done</strong> क्लिक करें → <code>Completed</code> में जाएगा।</em></li>
+  </ul>
+
+  <h2>6. Final Result (Dashboard &amp; Login Logs)</h2>
+  <ul>
+    <li><strong>Dashboard</strong> पर <code>Total Institutes</code>, <code>Calls Today</code>, <code>Visits</code>, <code>Pending Follow-ups</code> और <code>Recent Activities</code> अपने आप अपडेट दिखेंगे, और <code>Login Logs</code> से पूरी सुरक्षा (JWT + Audit Trail) दिखेगी!</li>
+  </ul>
+</body>
+</html>

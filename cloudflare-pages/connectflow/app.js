@@ -1415,24 +1415,57 @@ function renderVisits() {
   $("visits-table").innerHTML=rows.map(v=>`<tr><td><div class="customer-cell"><div class="mini-avatar">⌖</div><div><button class="institute-link" data-open-institute="${escapeHtml(v.customer)}">${escapeHtml(v.customer)}</button><small>${escapeHtml(v.purpose||"Customer visit")}</small></div></div></td><td>${escapeHtml(formatDate(v.date))}</td><td>${escapeHtml(v.owner)}</td><td>${badge(v.status)}</td><td>${v.status==="Scheduled"?`<button class="table-action" data-complete-visit="${v.id}">Mark completed</button>`:"—"}</td></tr>`).join("")||`<tr><td colspan="5"><div class="empty-state">No visit records found.</div></td></tr>`;
   $("visits-mobile").innerHTML=rows.map(v=>`<div class="mobile-record"><div class="mobile-record-top"><div class="mini-avatar">⌖</div><div><button class="institute-link" data-open-institute="${escapeHtml(v.customer)}">${escapeHtml(v.customer)}</button><small>${escapeHtml(formatDate(v.date))}</small></div>${badge(v.status)}</div><div class="mobile-record-meta"><span>${escapeHtml(v.owner)}</span><span>${escapeHtml(v.purpose||"Customer visit")}</span></div>${v.status==="Scheduled"?`<div class="mobile-record-actions"><button class="table-action" data-complete-visit="${v.id}">Mark completed</button></div>`:""}</div>`).join("")||`<div class="empty-state">No visit records found.</div>`;
 }
+function resolveFollowupStatus(f) {
+  if (!f) return "Upcoming";
+  const rawStatus = String(f.status || "").trim().toLowerCase();
+  if (rawStatus === "completed" || rawStatus === "done") return "Completed";
+  const rawDate = String(f.date || "").trim();
+  if (!rawDate) {
+    if (rawStatus === "due today" || rawStatus === "due_today") return "Due Today";
+    if (rawStatus === "overdue") return "Overdue";
+    return "Upcoming";
+  }
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  let itemDateStr = "";
+  const ymd = rawDate.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  if (ymd) {
+    itemDateStr = `${ymd[1]}-${String(ymd[2]).padStart(2, "0")}-${String(ymd[3]).padStart(2, "0")}`;
+  } else {
+    const parsed = new Date(rawDate);
+    if (!Number.isNaN(parsed.getTime())) {
+      itemDateStr = `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
+    }
+  }
+  if (!itemDateStr) return f.status || "Upcoming";
+  if (itemDateStr < todayStr) return "Overdue";
+  if (itemDateStr === todayStr) return "Due Today";
+  return "Upcoming";
+}
 function renderFollowups() {
   const q=($("followup-search").value||"").toLowerCase(), filter=$("followup-filter").value;
-  const rows=state.followups.filter(f=>visibleNames().has(f.customer)&&(`${f.customer} ${f.owner} ${f.notes} ${f.status}`).toLowerCase().includes(q)&&(!filter||f.status===filter));
-  $("due-count").textContent=state.followups.filter(f=>visibleNames().has(f.customer)&&f.status==="Due Today").length;
-  $("overdue-count").textContent=state.followups.filter(f=>visibleNames().has(f.customer)&&f.status==="Overdue").length;
-  $("upcoming-count").textContent=state.followups.filter(f=>visibleNames().has(f.customer)&&f.status==="Upcoming").length;
-  $("followup-count").textContent=state.followups.filter(f=>visibleNames().has(f.customer)&&(f.status==="Due Today"||f.status==="Overdue")).length;
+  const visible = state.followups.filter(f=>visibleNames().has(f.customer)).map(f=>({...f, status: resolveFollowupStatus(f)}));
+  const order = {"Due Today":0,"Overdue":1,"Upcoming":2,"Completed":3};
+  const rows=visible.filter(f=>(`${f.customer} ${f.owner} ${f.notes} ${f.status}`).toLowerCase().includes(q)&&(!filter||f.status===filter)).sort((a,b)=>(order[a.status]??9)-(order[b.status]??9));
+  $("due-count").textContent=visible.filter(f=>f.status==="Due Today").length;
+  $("overdue-count").textContent=visible.filter(f=>f.status==="Overdue").length;
+  $("upcoming-count").textContent=visible.filter(f=>f.status==="Upcoming").length;
+  if($("completed-count")) $("completed-count").textContent=visible.filter(f=>f.status==="Completed").length;
+  document.querySelectorAll("[data-followup-filter]").forEach(card=>{
+    card.classList.toggle("active-filter", card.dataset.followupFilter===filter);
+  });
+  $("followup-count").textContent=visible.filter(f=>f.status==="Due Today"||f.status==="Overdue").length;
   $("followups-list").innerHTML=rows.map(f=>`<div class="followup-card ${f.status==="Overdue"?"is-overdue":""}"><div class="followup-date-icon">◷</div><div class="followup-details"><strong><button class="institute-link" data-open-institute="${escapeHtml(f.customer)}">${escapeHtml(f.customer)}</button> ${badge(f.status)}</strong><p>${escapeHtml(formatDateTime(f.date))} · ${escapeHtml(f.owner)}</p><p>${escapeHtml(f.notes||"No notes")}</p></div><div class="followup-actions">${f.status!=="Completed"?`<button class="small-button" data-complete-followup="${f.id}">✓ Complete</button><button class="small-button" data-reschedule-followup="${f.id}">Reschedule</button><button class="small-button" data-followup-call="${escapeHtml(f.customer)}">Log call</button>`:`<span class="pill pill-blue">Done</span>`}</div></div>`).join("")||`<div class="empty-state">No follow-ups found.</div>`;
 }
 function renderDashboard() {
   $("stat-customers").textContent=visibleCustomers().length;
   $("stat-calls").textContent=state.calls.filter(c=>visibleNames().has(c.customer)).length;
   $("stat-visits").textContent=state.visits.filter(v=>visibleNames().has(v.customer)).length;
-  $("stat-followups").textContent=state.followups.filter(f=>f.status!=="Completed").length;
+  $("stat-followups").textContent=state.followups.filter(f=>visibleNames().has(f.customer)&&resolveFollowupStatus(f)!=="Completed").length;
   const seenCust = new Set();
   const uniquePending = [];
   for (const f of state.followups) {
-    if (visibleNames().has(f.customer) && f.status !== "Completed") {
+    if (visibleNames().has(f.customer) && resolveFollowupStatus(f) !== "Completed") {
       const key = (f.customer || "").trim().toLowerCase();
       if (!seenCust.has(key)) {
         seenCust.add(key);
@@ -1441,7 +1474,7 @@ function renderDashboard() {
     }
   }
   const pending = uniquePending.slice(0, 5);
-  $("dashboard-followups").innerHTML=pending.map(f=>`<div class="activity-row"><div class="mini-avatar">${escapeHtml(initials(f.customer))}</div><div class="activity-main"><button class="institute-link" data-open-institute="${escapeHtml(f.customer)}">${escapeHtml(f.customer)}</button><small>${escapeHtml(formatDateTime(f.date))} · ${escapeHtml(f.owner)}</small></div><div class="activity-side">${badge(f.status)}</div></div>`).join("")||`<div class="empty-state">All follow-ups completed.</div>`;
+  $("dashboard-followups").innerHTML=pending.map(f=>`<div class="activity-row"><div class="mini-avatar">${escapeHtml(initials(f.customer))}</div><div class="activity-main"><button class="institute-link" data-open-institute="${escapeHtml(f.customer)}">${escapeHtml(f.customer)}</button><small>${escapeHtml(formatDateTime(f.date))} · ${escapeHtml(f.owner)}</small></div><div class="activity-side">${badge(resolveFollowupStatus(f))}</div></div>`).join("")||`<div class="empty-state">All follow-ups completed.</div>`;
   $("dashboard-calls").innerHTML=state.calls.filter(c=>visibleNames().has(c.customer)).slice(0,4).map(c=>`<div class="activity-row"><div class="mini-avatar">☎</div><div class="activity-main"><button class="institute-link" data-open-institute="${escapeHtml(c.customer)}">${escapeHtml(c.customer)}</button><small>${escapeHtml(c.date)} · ${escapeHtml(c.type)}</small></div><div class="activity-side">${badge(c.result)}</div></div>`).join("")||`<div class="empty-state">No calls logged yet.</div>`;
 }
 function activityDateLabel(value) {
@@ -1563,7 +1596,7 @@ function saveRecord(type, data) {
   } else if(type==="call") {
     const activityDate=data.activityDate || now.toISOString().slice(0,16);
     state.calls.unshift({id:state.nextId++,customer:data.customer,type:data.callType,date:activityDate,owner:data.owner||"Unassigned",contactPerson:data.contactPerson.trim(),contactPhone:data.contactPhone.trim(),result:data.result,notes:data.notes.trim()});
-    if(data.followupDate) state.followups.unshift({id:state.nextId++,customer:data.customer,date:data.followupDate,owner:data.owner||customerByName(data.customer)?.owner||employeeOptions[0],status:"Upcoming",notes:"Follow-up after call"});
+    if(data.followupDate) state.followups.unshift({id:state.nextId++,customer:data.customer,date:data.followupDate,owner:data.owner||customerByName(data.customer)?.owner||employeeOptions[0],status:resolveFollowupStatus({date:data.followupDate,status:"Pending"}),notes:"Follow-up after call"});
     persistState();
     $("record-dialog").close();
     renderAll();
@@ -1578,7 +1611,19 @@ function saveRecord(type, data) {
     showNotice("Visit record saved in this browser prototype.");
     return;
   } else if(type==="followup") {
-    state.followups.unshift({id:state.nextId++,customer:data.customer,date:data.date,owner:data.owner,status:"Upcoming",notes:data.notes.trim()});
+    const newFu = {id:state.nextId++,customer:data.customer,date:data.date,owner:data.owner,status:resolveFollowupStatus({date:data.date,status:"Pending"}),notes:data.notes.trim()};
+    state.followups.unshift(newFu);
+    const matchedCust = customerByName(data.customer);
+    if (matchedCust && matchedCust.id && data.date) {
+      fetch(`${API_BASE_URL}/api/follow-ups`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ instituteId: Number(matchedCust.id), scheduledAt: new Date(data.date).toISOString(), notes: (data.notes || "").trim().slice(0, 255) })
+      }).then(r => r.ok ? r.json() : null).then(j => {
+        const created = j && (j.data || j);
+        if (created && created.followUpId) { newFu.id = created.followUpId; persistState(); }
+      }).catch(() => {});
+    }
     persistState();
     $("record-dialog").close();
     renderAll();
@@ -1623,13 +1668,16 @@ document.addEventListener("click",e=>{
   if(log){setPage("calls");openDialog("call");const select=$('dialog-fields').querySelector('[name="customer"]');if(select)select.value=log.dataset.logCustomer;}
   const completeVisit=e.target.closest("[data-complete-visit]");
   if(completeVisit){const v=state.visits.find(x=>x.id===Number(completeVisit.dataset.completeVisit));if(v)v.status="Completed";persistState();renderAll();showNotice("Visit marked as completed.");}
+  const followupFilterCard=e.target.closest("[data-followup-filter]");
+  if(followupFilterCard){const sel=$("followup-filter");if(sel){const target=followupFilterCard.dataset.followupFilter;sel.value=(sel.value===target)?"":target;renderFollowups();}return;}
   const complete=e.target.closest("[data-complete-followup]");
-  if(complete){const f=state.followups.find(x=>x.id===Number(complete.dataset.completeFollowup));if(f)f.status="Completed";persistState();renderAll();showNotice("Follow-up marked as completed.");}
+  if(complete){const f=state.followups.find(x=>x.id===Number(complete.dataset.completeFollowup));if(f){f.status="Completed";fetch(`${API_BASE_URL}/api/follow-ups/${f.id}/complete`,{method:"PATCH"}).catch(()=>{});}persistState();renderAll();showNotice("Follow-up marked as completed.");}
   const reschedule=e.target.closest("[data-reschedule-followup]");
   if(reschedule){const f=state.followups.find(x=>x.id===Number(reschedule.dataset.rescheduleFollowup));if(!f)return;openDialog("followup");const fields=$("dialog-fields");fields.querySelector('[name="customer"]').value=f.customer;fields.querySelector('[name="owner"]').value=f.owner;fields.querySelector('[name="date"]').value=f.date;fields.querySelector('[name="notes"]').value=f.notes||"";state.followups=state.followups.filter(x=>x.id!==f.id);persistState();}
   const logFollowup=e.target.closest("[data-followup-call]");
   if(logFollowup){setPage("calls");openDialog("call");const select=$('dialog-fields').querySelector('[name="customer"]');if(select)select.value=logFollowup.dataset.followupCall;}
 });
+document.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const card=e.target.closest&&e.target.closest("[data-followup-filter]");if(card){e.preventDefault();card.click();}}});
 const notifBtn = $("notification-button");
 if (notifBtn) {
   notifBtn.addEventListener("click",()=>{setPage("followups");showNotice("Review due and overdue follow-ups here. Browser push notifications are not configured in this prototype.");});
@@ -1683,32 +1731,24 @@ async function loadLiveDatabaseData() {
         merged.sort((a, b) => (b.id || 0) - (a.id || 0));
         state.customers = merged;
 
-        // Auto-sync follow-ups from live institute records that have nextFollowUpAt
-        const instituteFollowups = [];
-        const seenInstFollowups = new Set();
+        // Auto-sync follow-ups from live institute records that have nextFollowUpAt (preserving manual & completed follow-ups)
+        const existingKeys = new Set(state.followups.map(f => `${(f.customer || "").trim().toLowerCase()}|${(f.date || "").slice(0, 16)}`));
         for (const inst of liveCustomers) {
           const key = (inst.name || "").trim().toLowerCase();
-          if (inst.followupDate && !seenInstFollowups.has(key)) {
-            seenInstFollowups.add(key);
-            const fDate = new Date(inst.followupDate);
-            const today = new Date();
-            let fStatus = "Upcoming";
-            if (fDate.toDateString() === today.toDateString()) {
-              fStatus = "Due Today";
-            } else if (fDate < today) {
-              fStatus = "Overdue";
-            }
-            instituteFollowups.push({
+          const dateStr = inst.followupDate ? inst.followupDate.slice(0, 16) : "";
+          const pairKey = `${key}|${dateStr}`;
+          if (dateStr && !existingKeys.has(pairKey)) {
+            existingKeys.add(pairKey);
+            state.followups.push({
               id: (inst.id || 1) * 1000 + 1,
               customer: inst.name,
-              date: inst.followupDate.slice(0, 16),
+              date: dateStr,
               owner: inst.owner || "Amit Patil",
-              status: fStatus,
+              status: resolveFollowupStatus({ date: dateStr, status: "Pending" }),
               notes: inst.notes || "Scheduled follow-up"
             });
           }
         }
-        state.followups = [...instituteFollowups, ...state.followups.filter(f => !seenInstFollowups.has((f.customer || "").trim().toLowerCase()))];
         // Also fetch from backend /api/follow-ups
         try {
           const fRes = await fetch(`${BACKEND_URL}/follow-ups`);
@@ -1719,13 +1759,26 @@ async function loadLiveDatabaseData() {
               fList.forEach(f => {
                 const match = liveCustomers.find(c => c.id === f.instituteId);
                 const cName = match ? match.name : `Institute #${f.instituteId}`;
-                if (!state.followups.some(ex => ex.id === f.followUpId || (ex.customer === cName && ex.date === f.scheduledAt?.slice(0, 16)))) {
+                const schedStr = f.scheduledAt ? f.scheduledAt.slice(0, 16) : "";
+                const resolvedBackendStatus = f.followUpStatus === "Completed"
+                  ? "Completed"
+                  : resolveFollowupStatus({ date: schedStr, status: f.followUpStatus });
+                const existing = state.followups.find(ex =>
+                  ex.id === f.followUpId ||
+                  ((ex.customer || "").trim().toLowerCase() === cName.trim().toLowerCase() && (ex.date || "").slice(0, 16) === schedStr)
+                );
+                if (existing) {
+                  existing.id = f.followUpId;
+                  if (resolvedBackendStatus === "Completed") {
+                    existing.status = "Completed";
+                  }
+                } else {
                   state.followups.unshift({
                     id: f.followUpId,
                     customer: cName,
-                    date: f.scheduledAt ? f.scheduledAt.slice(0, 16) : "",
+                    date: schedStr,
                     owner: f.employeeName || "Amit Patil",
-                    status: f.followUpStatus === "Pending" ? "Upcoming" : f.followUpStatus,
+                    status: resolvedBackendStatus,
                     notes: f.notes || "Follow-up"
                   });
                 }

@@ -110,9 +110,27 @@ public class EmployeeServiceImpl implements EmployeeService {
             employee.setPhone(request.phone());
         }
         if (request.roleId() != null) {
+            if (actor.getEmployeeId().equals(employeeId)
+                    && employee.getRole() != null
+                    && !request.roleId().equals(employee.getRole().getRoleId())) {
+                throw new BadRequestException("You cannot change your own role");
+            }
             employee.setRole(requireActiveRole(request.roleId()));
         }
         if (request.active() != null) {
+            if (Boolean.FALSE.equals(request.active())
+                    && Boolean.TRUE.equals(employee.getActive())
+                    && employee.getRole() != null
+                    && "Administrative".equalsIgnoreCase(employee.getRole().getRoleName())) {
+                long activeAdmins = employeeRepository.findAll().stream()
+                        .filter(e -> Boolean.TRUE.equals(e.getActive())
+                                && e.getRole() != null
+                                && "Administrative".equalsIgnoreCase(e.getRole().getRoleName()))
+                        .count();
+                if (activeAdmins <= 1) {
+                    throw new BadRequestException("Cannot deactivate the last active Admin");
+                }
+            }
             employee.setActive(request.active());
         }
         if (request.password() != null && !request.password().isBlank()) {
@@ -129,6 +147,18 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Transactional
     public void delete(Long employeeId) {
         Employee employee = requireEmployee(employeeId);
+        if (Boolean.TRUE.equals(employee.getActive())
+                && employee.getRole() != null
+                && "Administrative".equalsIgnoreCase(employee.getRole().getRoleName())) {
+            long activeAdmins = employeeRepository.findAll().stream()
+                    .filter(e -> Boolean.TRUE.equals(e.getActive())
+                            && e.getRole() != null
+                            && "Administrative".equalsIgnoreCase(e.getRole().getRoleName()))
+                    .count();
+            if (activeAdmins <= 1) {
+                throw new BadRequestException("Cannot deactivate the last active Admin");
+            }
+        }
         EmployeeResponse before = DtoMapper.employee(employee);
         // Soft-delete for IT Act / SOC 2 offboarding compliance
         employee.setActive(false);
@@ -141,7 +171,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     private Employee requireEmployee(Long employeeId) {
         if (employeeId == null) {
-            return employeeRepository.findAll().stream().findFirst().orElse(null);
+            throw new BadRequestException("Employee ID is required");
         }
         return employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));

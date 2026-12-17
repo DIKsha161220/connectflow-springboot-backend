@@ -8,6 +8,7 @@ import com.connectflow.backend.service.InstituteService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -61,20 +62,11 @@ public class InstituteController {
     }
 
     @DeleteMapping({"/api/institutes/{id}", "/api/institutes{id:[0-9]+}"})
+    @PreAuthorize("hasRole('ADMINISTRATIVE')")
     public ResponseEntity<ApiResponse<Void>> delete(
             @PathVariable("id") Long id,
             @AuthenticationPrincipal EmployeePrincipal actor) {
         instituteService.delete(id, actor);
-        return ResponseEntity.ok(ApiResponse.success("Institute deleted", null));
-    }
-
-    @DeleteMapping({"/api/institutes", "/api/institutes/"})
-    public ResponseEntity<ApiResponse<Void>> deleteWithoutId(
-            @AuthenticationPrincipal EmployeePrincipal actor) {
-        List<InstituteResponse> all = instituteService.findVisibleTo(actor);
-        if (!all.isEmpty()) {
-            instituteService.delete(all.get(all.size() - 1).instituteId(), actor);
-        }
         return ResponseEntity.ok(ApiResponse.success("Institute deleted", null));
     }
 }

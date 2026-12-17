@@ -5,7 +5,7 @@ echo   Starting ConnectFlow CRM (Backend 8080 + Frontend 5173)
 echo ====================================================
 echo.
 echo Freeing ports 8080 and 5173...
-powershell -NoProfile -Command "Get-Process -Id (Get-NetTCPConnection -LocalPort 8080,5173 -State Listen -ErrorAction SilentlyContinue).OwningProcess -ErrorAction SilentlyContinue | Stop-Process -Force"
+powershell -NoProfile -Command "$p = (Get-NetTCPConnection -LocalPort 8080,5173 -State Listen -ErrorAction SilentlyContinue).OwningProcess; if ($p) { Stop-Process -Id $p -Force -ErrorAction SilentlyContinue }"
 echo.
 echo Syncing UI files...
 copy /Y "D:\CRM-BACKEND12\ConnectFlow-Desktop.html" "D:\CRM-BACKEND12\src\main\resources\static\index.html" >nul

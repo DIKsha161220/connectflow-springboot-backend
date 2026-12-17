@@ -103,13 +103,13 @@ public class Institute {
     @OneToMany(mappedBy = "institute", cascade = jakarta.persistence.CascadeType.ALL, orphanRemoval = true)
     private List<InstituteContact> contacts = new ArrayList<>();
 
-    @OneToMany(mappedBy = "institute", cascade = jakarta.persistence.CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "institute")
     private List<CallLog> callLogs = new ArrayList<>();
 
-    @OneToMany(mappedBy = "institute", cascade = jakarta.persistence.CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "institute")
     private List<Visit> visits = new ArrayList<>();
 
-    @OneToMany(mappedBy = "institute", cascade = jakarta.persistence.CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "institute")
     private List<FollowUp> followUps = new ArrayList<>();
 
     public Institute() {

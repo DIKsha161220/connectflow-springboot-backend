@@ -68,20 +68,16 @@ public class AuthServiceImpl implements AuthService {
         if (employeeRepository.existsByEmailSafe(email)) {
             throw new BadRequestException("An employee or user with this email already exists");
         }
-        if (request.password() == null || request.password().length() < 4) {
-            throw new BadRequestException("Password must be at least 4 characters");
+        if (request.password() == null || request.password().length() < 8
+                || !request.password().matches("^(?=.*[A-Za-z])(?=.*\\d).+$")) {
+            throw new BadRequestException("Password must be at least 8 characters and contain a letter and a number");
         }
 
-        String targetRole = (request.roleName() != null && !request.roleName().isBlank())
-                ? request.roleName().trim()
-                : "Calling Team";
-
-        Role role = roleRepository.findByRoleNameIgnoreCase(targetRole)
-                .orElseGet(() -> roleRepository.findByRoleNameIgnoreCase("Calling Team")
-                        .orElseGet(() -> roleRepository.findAll().stream()
-                                .filter(r -> Boolean.TRUE.equals(r.getActive()))
-                                .findFirst()
-                                .orElseThrow(() -> new BadRequestException("No active role available"))));
+        Role role = roleRepository.findByRoleNameIgnoreCase("Calling Team")
+                .orElseGet(() -> roleRepository.findAll().stream()
+                        .filter(r -> Boolean.TRUE.equals(r.getActive()))
+                        .findFirst()
+                        .orElseThrow(() -> new BadRequestException("No active role available")));
 
         Employee employee = new Employee();
         employee.setFullName(request.fullName() != null ? request.fullName().trim() : "New User");
@@ -141,6 +137,10 @@ public class AuthServiceImpl implements AuthService {
 
         employee = employeeOpt.get();
 
+        if (employee.getLockedUntil() != null && employee.getLockedUntil().isAfter(now)) {
+            throw new BadCredentialsException("Too many attempts. Try again in 15 minutes.");
+        }
+
         String rawPassword = request.password() != null ? request.password() : "";
         boolean passwordMatches = employee.getPasswordHash() != null
                 && !rawPassword.isEmpty()
@@ -149,6 +149,12 @@ public class AuthServiceImpl implements AuthService {
         if (!passwordMatches
                 || !Boolean.TRUE.equals(employee.getActive())
                 || !Boolean.TRUE.equals(employee.getRole().getActive())) {
+            int attempts = (employee.getFailedAttempts() != null ? employee.getFailedAttempts() : 0) + 1;
+            employee.setFailedAttempts(attempts);
+            if (attempts >= 5) {
+                employee.setLockedUntil(now.plusMinutes(15));
+            }
+            employeeRepository.save(employee);
             try {
                 loginLogoutLogRepository.save(new LoginLogoutLog(
                         employee.getEmployeeId(), employee.getFullName(), email,
@@ -158,6 +164,8 @@ public class AuthServiceImpl implements AuthService {
             throw new BadCredentialsException("Invalid email or password");
         }
 
+        employee.setFailedAttempts(0);
+        employee.setLockedUntil(null);
         employee.setLastLoginAt(now);
         Employee saved = employeeRepository.save(employee);
 
@@ -236,5 +244,26 @@ public class AuthServiceImpl implements AuthService {
         } catch (Exception e) {
             return List.of();
         }
+    }
+
+    @Override
+    @Transactional
+    public void changePassword(String email, String currentPassword, String newPassword) {
+        if (email == null || email.isBlank()) {
+            throw new BadRequestException("Authenticated user is required");
+        }
+        if (currentPassword == null || currentPassword.isBlank()) {
+            throw new BadRequestException("Current password is required");
+        }
+        if (newPassword == null || newPassword.length() < 8 || !newPassword.matches("^(?=.*[A-Za-z])(?=.*\\d).+$")) {
+            throw new BadRequestException("New password must be at least 8 characters and contain at least one letter and one number");
+        }
+        Employee employee = employeeRepository.findByEmailIgnoreCase(email.trim())
+                .orElseThrow(() -> new BadRequestException("User not found"));
+        if (!passwordEncoder.matches(currentPassword, employee.getPasswordHash())) {
+            throw new BadRequestException("Current password is incorrect");
+        }
+        employee.setPasswordHash(passwordEncoder.encode(newPassword));
+        employeeRepository.save(employee);
     }
 }

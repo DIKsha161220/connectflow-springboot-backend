@@ -10,7 +10,9 @@ import com.connectflow.backend.enums.VisitStatus;
 import com.connectflow.backend.exception.BadRequestException;
 import com.connectflow.backend.exception.ResourceNotFoundException;
 import com.connectflow.backend.repository.EmployeeRepository;
+import com.connectflow.backend.repository.FollowUpRepository;
 import com.connectflow.backend.repository.InstituteContactRepository;
+import com.connectflow.backend.repository.InstituteRepository;
 import com.connectflow.backend.repository.VisitRepository;
 import com.connectflow.backend.security.EmployeePrincipal;
 import com.connectflow.backend.service.AuditLogService;
@@ -30,6 +32,8 @@ public class VisitServiceImpl implements VisitService {
     private final VisitRepository visitRepository;
     private final EmployeeRepository employeeRepository;
     private final InstituteContactRepository contactRepository;
+    private final FollowUpRepository followUpRepository;
+    private final InstituteRepository instituteRepository;
     private final InstituteService instituteService;
     private final AuditLogService auditLogService;
     private final ObjectMapper objectMapper;
@@ -38,12 +42,16 @@ public class VisitServiceImpl implements VisitService {
             VisitRepository visitRepository,
             EmployeeRepository employeeRepository,
             InstituteContactRepository contactRepository,
+            FollowUpRepository followUpRepository,
+            InstituteRepository instituteRepository,
             InstituteService instituteService,
             AuditLogService auditLogService,
             ObjectMapper objectMapper) {
         this.visitRepository = visitRepository;
         this.employeeRepository = employeeRepository;
         this.contactRepository = contactRepository;
+        this.followUpRepository = followUpRepository;
+        this.instituteRepository = instituteRepository;
         this.instituteService = instituteService;
         this.auditLogService = auditLogService;
         this.objectMapper = objectMapper;
@@ -56,6 +64,18 @@ public class VisitServiceImpl implements VisitService {
         Institute institute = instituteService.requireVisibleEntity(request.instituteId(), principal);
         Long actorId = principal != null ? principal.getEmployeeId() : null;
         Employee actor = requireEmployee(actorId);
+
+        java.time.OffsetDateTime cutoff = java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC).minusSeconds(60);
+        boolean duplicate = visitRepository.findAllByEmployee_EmployeeIdOrderByVisitDatetimeDesc(actor.getEmployeeId())
+                .stream()
+                .anyMatch(existing -> existing.getCreatedAt() != null
+                        && existing.getCreatedAt().isAfter(cutoff)
+                        && existing.getInstitute() != null
+                        && existing.getInstitute().getInstituteId().equals(institute.getInstituteId())
+                        && java.util.Objects.equals(existing.getVisitDatetime(), request.visitDatetime()));
+        if (duplicate) {
+            throw new org.springframework.dao.DataIntegrityViolationException("This visit was already saved");
+        }
         Visit visit = new Visit();
         visit.setInstitute(institute);
         visit.setEmployee(actor);
@@ -75,6 +95,20 @@ public class VisitServiceImpl implements VisitService {
         }
 
         Visit saved = visitRepository.save(visit);
+        if (request.status() != VisitStatus.CANCELLED) {
+            try {
+                FollowUpAutoHelper.syncAfterActivity(
+                        followUpRepository,
+                        instituteRepository,
+                        institute,
+                        actor != null ? actor : requireEmployee(null),
+                        null,
+                        request.visitDatetime(),
+                        null,
+                        null,
+                        false);
+            } catch (Exception ignored) {}
+        }
         VisitResponse response = DtoMapper.visit(saved);
         auditLogService.record(actor, "visits", saved.getVisitId(), "CREATE",
                 null, objectMapper.valueToTree(response), ipAddress);
@@ -89,14 +123,8 @@ public class VisitServiceImpl implements VisitService {
             EmployeePrincipal principal,
             InetAddress ipAddress) {
         requireVisitAccess(principal);
-        Visit visit = (visitId != null) ? visitRepository.findById(visitId).orElse(null) : null;
-        if (visit == null) {
-            List<Visit> all = visitRepository.findAll();
-            if (!all.isEmpty()) visit = all.get(0);
-        }
-        if (visit == null) {
-            return create(request, principal, ipAddress);
-        }
+        Visit visit = visitRepository.findById(visitId)
+                .orElseThrow(() -> new ResourceNotFoundException("Visit not found"));
         instituteService.requireVisibleEntity(visit.getInstitute().getInstituteId(), principal);
         Institute targetInstitute = instituteService.requireVisibleEntity(request.instituteId(), principal);
         Long actorId = principal != null ? principal.getEmployeeId() : null;
@@ -126,6 +154,20 @@ public class VisitServiceImpl implements VisitService {
         }
 
         Visit saved = visitRepository.save(visit);
+        if (request.status() == VisitStatus.COMPLETED) {
+            try {
+                FollowUpAutoHelper.syncAfterActivity(
+                        followUpRepository,
+                        instituteRepository,
+                        targetInstitute,
+                        actor != null ? actor : requireEmployee(null),
+                        null,
+                        saved.getVisitDatetime(),
+                        null,
+                        null,
+                        false);
+            } catch (Exception ignored) {}
+        }
         VisitResponse response = DtoMapper.visit(saved);
         if (actor != null) {
             auditLogService.record(actor, "visits", saved.getVisitId(), "UPDATE",
@@ -165,14 +207,8 @@ public class VisitServiceImpl implements VisitService {
             EmployeePrincipal principal,
             InetAddress ipAddress) {
         requireVisitAccess(principal);
-        Visit visit = (visitId != null) ? visitRepository.findById(visitId).orElse(null) : null;
-        if (visit == null) {
-            List<Visit> all = visitRepository.findAll();
-            if (!all.isEmpty()) visit = all.get(0);
-        }
-        if (visit == null) {
-            throw new ResourceNotFoundException("Visit not found");
-        }
+        Visit visit = visitRepository.findById(visitId)
+                .orElseThrow(() -> new ResourceNotFoundException("Visit not found"));
         instituteService.requireVisibleEntity(visit.getInstitute().getInstituteId(), principal);
         Long actorId = principal != null ? principal.getEmployeeId() : null;
         Employee actor = requireEmployee(actorId);
@@ -181,6 +217,20 @@ public class VisitServiceImpl implements VisitService {
             visit.setVisitStatus(status.getValue());
         }
         VisitResponse response = DtoMapper.visit(visitRepository.save(visit));
+        if (status == VisitStatus.COMPLETED) {
+            try {
+                FollowUpAutoHelper.syncAfterActivity(
+                        followUpRepository,
+                        instituteRepository,
+                        visit.getInstitute(),
+                        actor != null ? actor : requireEmployee(null),
+                        null,
+                        visit.getVisitDatetime(),
+                        null,
+                        null,
+                        false);
+            } catch (Exception ignored) {}
+        }
         if (actor != null) {
             auditLogService.record(actor, "visits", visit.getVisitId(), "UPDATE",
                     objectMapper.valueToTree(before), objectMapper.valueToTree(response), ipAddress);
@@ -191,8 +241,14 @@ public class VisitServiceImpl implements VisitService {
     @Override
     @Transactional
     public void delete(Long visitId, EmployeePrincipal actor) {
-        if (visitId != null) {
-            visitRepository.findById(visitId).ifPresent(visitRepository::delete);
+        Visit visit = visitRepository.findById(visitId)
+                .orElseThrow(() -> new ResourceNotFoundException("Visit not found"));
+        VisitResponse oldState = DtoMapper.visit(visit);
+        visitRepository.delete(visit);
+        if (actor != null) {
+            Employee deleter = requireEmployee(actor.getEmployeeId());
+            auditLogService.record(deleter, "visits", visitId, "DELETE",
+                    objectMapper.valueToTree(oldState), null, null);
         }
     }
 
@@ -205,10 +261,10 @@ public class VisitServiceImpl implements VisitService {
     }
 
     private Employee requireEmployee(Long employeeId) {
-        if (employeeId != null) {
-            return employeeRepository.findById(employeeId)
-                    .orElseGet(() -> employeeRepository.findAll().stream().findFirst().orElse(null));
+        if (employeeId == null) {
+            throw new AccessDeniedException("Authenticated employee is required");
         }
-        return employeeRepository.findAll().stream().findFirst().orElse(null);
+        return employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
     }
 }

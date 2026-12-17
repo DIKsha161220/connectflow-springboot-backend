@@ -3,6 +3,7 @@ package com.connectflow.backend.controller;
 import com.connectflow.backend.dto.ApiResponse;
 import com.connectflow.backend.service.DpdpComplianceService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -14,6 +15,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/compliance")
+@PreAuthorize("hasRole('ADMINISTRATIVE')")
 public class ComplianceController {
 
     private final DpdpComplianceService complianceService;

@@ -8,6 +8,7 @@ import com.connectflow.backend.service.EmployeeService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
+@PreAuthorize("hasRole('ADMINISTRATIVE')")
 public class EmployeeController {
 
     private final EmployeeService employeeService;
@@ -62,15 +64,6 @@ public class EmployeeController {
     @DeleteMapping({"/api/employees/{id}", "/api/employees{id:[0-9]+}"})
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable("id") Long id) {
         employeeService.delete(id);
-        return ResponseEntity.ok(ApiResponse.success("Employee deleted", null));
-    }
-
-    @DeleteMapping({"/api/employees", "/api/employees/"})
-    public ResponseEntity<ApiResponse<Void>> deleteWithoutId() {
-        List<EmployeeResponse> all = employeeService.findAll();
-        if (!all.isEmpty()) {
-            employeeService.delete(all.get(all.size() - 1).employeeId());
-        }
         return ResponseEntity.ok(ApiResponse.success("Employee deleted", null));
     }
 }

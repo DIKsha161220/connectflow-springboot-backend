@@ -4,10 +4,13 @@ import com.connectflow.backend.dto.ApiResponse;
 import com.connectflow.backend.dto.DashboardResponse;
 import com.connectflow.backend.dto.EmployeeResponse;
 import com.connectflow.backend.dto.InstituteResponse;
+import com.connectflow.backend.security.EmployeePrincipal;
 import com.connectflow.backend.service.DashboardService;
 import com.connectflow.backend.service.EmployeeService;
 import com.connectflow.backend.service.InstituteService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -34,11 +37,13 @@ public class DashboardController {
     }
 
     @GetMapping({"", "/", "/summary"})
-    public ResponseEntity<ApiResponse<DashboardResponse>> getDashboard() {
-        return ResponseEntity.ok(ApiResponse.success("Dashboard retrieved", dashboardService.getDashboard()));
+    public ResponseEntity<ApiResponse<DashboardResponse>> getDashboard(
+            @AuthenticationPrincipal EmployeePrincipal actor) {
+        return ResponseEntity.ok(ApiResponse.success("Dashboard retrieved", dashboardService.getDashboard(actor)));
     }
 
     @GetMapping({"/employee", "/employees"})
+    @PreAuthorize("hasRole('ADMINISTRATIVE')")
     public ResponseEntity<ApiResponse<Map<String, Object>>> getEmployeeData() {
         List<EmployeeResponse> employees = employeeService.findAll();
         Map<String, Object> data = new LinkedHashMap<>();
@@ -48,8 +53,9 @@ public class DashboardController {
     }
 
     @GetMapping({"/institute", "/institutes"})
-    public ResponseEntity<ApiResponse<Map<String, Object>>> getInstituteData() {
-        List<InstituteResponse> institutes = instituteService.findVisibleTo(null);
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getInstituteData(
+            @AuthenticationPrincipal EmployeePrincipal actor) {
+        List<InstituteResponse> institutes = instituteService.findVisibleTo(actor);
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("institutes", institutes);
         data.put("instituteCount", institutes.size());
@@ -57,7 +63,8 @@ public class DashboardController {
     }
 
     @GetMapping({"/statistics", "/stats"})
-    public ResponseEntity<ApiResponse<DashboardResponse>> getStatistics() {
-        return ResponseEntity.ok(ApiResponse.success("Dashboard statistics retrieved", dashboardService.getDashboard()));
+    public ResponseEntity<ApiResponse<DashboardResponse>> getStatistics(
+            @AuthenticationPrincipal EmployeePrincipal actor) {
+        return ResponseEntity.ok(ApiResponse.success("Dashboard statistics retrieved", dashboardService.getDashboard(actor)));
     }
 }

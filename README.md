@@ -20,7 +20,7 @@ The system features both:
 - Live real-time substring search and filtering across institute names, cities, districts, and assigned executives.
 
 ### C. Call Logging & Telecalling Management
-- Record incoming and outgoing calls with timestamp logging, executive attribution, call outcome classification (Interested, Callback, Closed, Not Reached), notes, and linked follow-up scheduling.
+- Record incoming and outgoing calls with timestamp logging, executive attribution, call outcome classification (Interested, Call Back, No Answer, Not Interested), notes, and linked follow-up scheduling.
 
 ### D. On-Site Campus Visits
 - Track physical customer meetings, purpose of visit, attendees met, contact phone numbers, executive assignments, and execution status.

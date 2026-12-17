@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -87,39 +88,12 @@ public class VisitController {
                         id, request.status(), actor, ipAddressResolver.from(servletRequest))));
     }
 
-    @RequestMapping(
-            value = {"/api/visits/status"},
-            method = {RequestMethod.PATCH, RequestMethod.PUT})
-    public ResponseEntity<ApiResponse<VisitResponse>> updateStatusDefault(
-            @Valid @RequestBody VisitStatusRequest request,
-            @AuthenticationPrincipal EmployeePrincipal actor,
-            HttpServletRequest servletRequest) {
-        List<VisitResponse> all = visitService.findAll(actor);
-        Long targetId = all.isEmpty() ? null : all.get(0).visitId();
-        if (targetId == null) {
-            throw new ResourceNotFoundException("Visit not found");
-        }
-        return ResponseEntity.ok(ApiResponse.success(
-                "Visit status updated",
-                visitService.updateStatus(
-                        targetId, request.status(), actor, ipAddressResolver.from(servletRequest))));
-    }
-
     @DeleteMapping({"/api/visits/{id}", "/api/visits{id:[0-9]+}"})
+    @PreAuthorize("hasRole('ADMINISTRATIVE')")
     public ResponseEntity<ApiResponse<Void>> delete(
             @PathVariable("id") Long id,
             @AuthenticationPrincipal EmployeePrincipal actor) {
         visitService.delete(id, actor);
-        return ResponseEntity.ok(ApiResponse.success("Visit deleted"));
-    }
-
-    @DeleteMapping({"/api/visits", "/api/visits/"})
-    public ResponseEntity<ApiResponse<Void>> deleteWithoutId(
-            @AuthenticationPrincipal EmployeePrincipal actor) {
-        List<VisitResponse> all = visitService.findAll(actor);
-        if (!all.isEmpty()) {
-            visitService.delete(all.get(0).visitId(), actor);
-        }
         return ResponseEntity.ok(ApiResponse.success("Visit deleted"));
     }
 }

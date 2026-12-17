@@ -34,7 +34,7 @@ public class ComplianceConfig {
 
     private static final Logger log = LoggerFactory.getLogger(ComplianceConfig.class);
 
-    @Value("${app.encryption.key:${app.jwt.secret:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYtY29ubmVjdGZsb3ctc2VjcmV0LWtleS0yMDI2}}")
+    @Value("${app.encryption.key}")
     private String encryptionKey;
 
     @Value("${app.dpdp.retention-years:5}")

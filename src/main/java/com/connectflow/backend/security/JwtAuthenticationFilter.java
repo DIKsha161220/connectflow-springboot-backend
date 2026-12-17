@@ -15,7 +15,7 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import java.io.IOException; 
+import java.io.IOException;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -37,19 +37,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain) throws ServletException, IOException {
         String header = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (header == null || !header.startsWith("Bearer ") || header.substring(7).trim().isEmpty()) {
-            if (SecurityContextHolder.getContext().getAuthentication() == null) {
-                try {
-                    UserDetails defaultAdmin = userDetailsService.loadUserByUsername("amit.patil@example.com");
-                    if (defaultAdmin != null) {
-                        UsernamePasswordAuthenticationToken authentication =
-                                UsernamePasswordAuthenticationToken.authenticated(
-                                        defaultAdmin, null, defaultAdmin.getAuthorities());
-                        authentication.setDetails(
-                                new WebAuthenticationDetailsSource().buildDetails(request));
-                        SecurityContextHolder.getContext().setAuthentication(authentication);
-                    }
-                } catch (Exception ignored) {}
-            }
             filterChain.doFilter(request, response);
             return;
         }

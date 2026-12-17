@@ -4,9 +4,9 @@ import com.connectflow.backend.dto.CallLogRequest;
 import com.connectflow.backend.dto.CallLogResponse;
 import com.connectflow.backend.entity.CallLog;
 import com.connectflow.backend.entity.Employee;
-import com.connectflow.backend.entity.FollowUp;
 import com.connectflow.backend.entity.Institute;
 import com.connectflow.backend.entity.InstituteContact;
+import com.connectflow.backend.enums.CallOutcome;
 import com.connectflow.backend.exception.BadRequestException;
 import com.connectflow.backend.exception.ResourceNotFoundException;
 import com.connectflow.backend.repository.CallLogRepository;
@@ -74,6 +74,19 @@ public class CallLogServiceImpl implements CallLogService {
         Long actorId = actorPrincipal != null ? actorPrincipal.getEmployeeId() : null;
         Employee actor = requireEmployee(actorId);
 
+        java.time.OffsetDateTime cutoff = java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC).minusSeconds(60);
+        boolean duplicate = callLogRepository.findAllByInstitute_InstituteIdOrderByCallDatetimeDesc(institute.getInstituteId())
+                .stream()
+                .anyMatch(existing -> existing.getCreatedAt() != null
+                        && existing.getCreatedAt().isAfter(cutoff)
+                        && existing.getEmployee() != null
+                        && existing.getEmployee().getEmployeeId().equals(actor.getEmployeeId())
+                        && java.util.Objects.equals(existing.getCallDatetime(), request.callDatetime())
+                        && java.util.Objects.equals(existing.getContactPhone(), request.contactPhone()));
+        if (duplicate) {
+            throw new org.springframework.dao.DataIntegrityViolationException("This call was already saved");
+        }
+
         CallLog call = new CallLog();
         call.setInstitute(institute);
         call.setEmployee(actor);
@@ -95,35 +108,22 @@ public class CallLogServiceImpl implements CallLogService {
 
         CallLog saved = callLogRepository.save(call);
 
-        // Auto-sync nextFollowUpAt to institutes and follow_ups tables
-        if (request.nextFollowUpAt() != null) {
-            try {
-                institute.setNextFollowUpAt(request.nextFollowUpAt());
-                instituteRepository.save(institute);
-
-                FollowUp followUp = new FollowUp();
-                followUp.setInstitute(institute);
-                followUp.setEmployee(actor != null ? actor : requireEmployee(null));
-                followUp.setCreatedBy(actor);
-                followUp.setUpdatedBy(actor);
-                followUp.setRelatedCall(saved);
-                followUp.setScheduledAt(request.nextFollowUpAt());
-                followUp.setFollowUpStatus("Pending");
-
-                String contactInfo = "";
-                if (request.contactPerson() != null && !request.contactPerson().isBlank()) {
-                    contactInfo = request.contactPerson();
-                }
-                if (request.contactPhone() != null && !request.contactPhone().isBlank()) {
-                    contactInfo += (contactInfo.isEmpty() ? "" : " | ") + request.contactPhone();
-                }
-                String note = "Follow-up for " + institute.getInstituteName()
-                        + (contactInfo.isEmpty() ? "" : " (" + contactInfo + ")")
-                        + (request.notes() != null && !request.notes().isBlank() ? " - " + request.notes() : "");
-                followUp.setNotes(note.length() > 255 ? note.substring(0, 255) : note);
-                followUpRepository.save(followUp);
-            } catch (Exception ignored) {}
-        }
+        // Auto-complete due/overdue follow-ups on call & sync nextFollowUpAt to follow_ups / institutes
+        try {
+            String note = "Follow-up for " + institute.getInstituteName()
+                    + (request.notes() != null && !request.notes().isBlank() ? " - " + request.notes() : "");
+            boolean completeAll = request.callOutcome() == CallOutcome.NOT_INTERESTED && request.nextFollowUpAt() == null;
+            FollowUpAutoHelper.syncAfterActivity(
+                    followUpRepository,
+                    instituteRepository,
+                    institute,
+                    actor != null ? actor : requireEmployee(null),
+                    saved,
+                    request.callDatetime(),
+                    request.nextFollowUpAt(),
+                    note,
+                    completeAll);
+        } catch (Exception ignored) {}
 
         CallLogResponse response = DtoMapper.call(saved);
         if (actor != null) {
@@ -146,14 +146,8 @@ public class CallLogServiceImpl implements CallLogService {
                 && !role.equalsIgnoreCase("On-field Employee")) {
             throw new AccessDeniedException("This role cannot modify calls");
         }
-        CallLog call = (callId != null) ? callLogRepository.findById(callId).orElse(null) : null;
-        if (call == null) {
-            List<CallLog> all = callLogRepository.findAll();
-            if (!all.isEmpty()) call = all.get(0);
-        }
-        if (call == null) {
-            return create(request, actorPrincipal, ipAddress);
-        }
+        CallLog call = callLogRepository.findById(callId)
+                .orElseThrow(() -> new ResourceNotFoundException("Call log not found"));
 
         Institute targetInstitute = instituteService.requireVisibleEntity(
                 request.instituteId() != null ? request.instituteId() : call.getInstitute().getInstituteId(), actorPrincipal);
@@ -223,7 +217,8 @@ public class CallLogServiceImpl implements CallLogService {
     public List<CallLogResponse> findForInstitute(Long instituteId, EmployeePrincipal actor) {
         String role = actor != null ? actor.getRoleName() : "Administrative";
         if (!role.equalsIgnoreCase("Administrative")
-                && !role.equalsIgnoreCase("Calling Team")) {
+                && !role.equalsIgnoreCase("Calling Team")
+                && !role.equalsIgnoreCase("On-field Employee")) {
             throw new AccessDeniedException("This role cannot read call history");
         }
         instituteService.requireVisibleEntity(instituteId, actor);
@@ -234,16 +229,22 @@ public class CallLogServiceImpl implements CallLogService {
     @Override
     @Transactional
     public void delete(Long callId, EmployeePrincipal actor) {
-        if (callId != null) {
-            callLogRepository.findById(callId).ifPresent(callLogRepository::delete);
+        CallLog call = callLogRepository.findById(callId)
+                .orElseThrow(() -> new ResourceNotFoundException("Call log not found"));
+        CallLogResponse oldState = DtoMapper.call(call);
+        callLogRepository.delete(call);
+        if (actor != null) {
+            Employee deleter = requireEmployee(actor.getEmployeeId());
+            auditLogService.record(deleter, "call_logs", callId, "DELETE",
+                    objectMapper.valueToTree(oldState), null, null);
         }
     }
 
     private Employee requireEmployee(Long employeeId) {
-        if (employeeId != null) {
-            return employeeRepository.findById(employeeId)
-                    .orElseGet(() -> employeeRepository.findAll().stream().findFirst().orElse(null));
+        if (employeeId == null) {
+            throw new AccessDeniedException("Authenticated employee is required");
         }
-        return employeeRepository.findAll().stream().findFirst().orElse(null);
+        return employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
     }
 }
