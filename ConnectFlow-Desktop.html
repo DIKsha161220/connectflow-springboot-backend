@@ -3834,9 +3834,12 @@
         }
 
         function getApiBaseUrl() {
+            const originBase = (typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http') && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1')
+                ? `${window.location.origin}/api`
+                : 'http://localhost:8080/api';
             return (window.CONNECTFLOW_CONFIG && window.CONNECTFLOW_CONFIG.API_BASE_URL)
                 || localStorage.getItem('crm_api_base')
-                || 'http://localhost:8080/api';
+                || originBase;
         }
 
         function authFetch(url, opts = {}) {
