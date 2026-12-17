@@ -3116,9 +3116,10 @@
                 <p>Connect, Manage & Grow Your Workspace</p>
             </div>
 
-            <!-- Tabs: Sign In Only (Gap 4: no public Create Account) -->
+            <!-- Tabs: Sign In & Create Account -->
             <div class="auth-segmented-tabs">
                 <button class="auth-tab-btn active" id="tabSignInBtn" type="button" onclick="switchAuthTab('signin')">Sign In</button>
+                <button class="auth-tab-btn" id="tabSignUpBtn" type="button" onclick="switchAuthTab('signup')">Create Account</button>
             </div>
 
             <!-- Logout Alert Banner (Visible when logged out) -->
@@ -3141,7 +3142,33 @@
                 <button type="submit" class="btn-auth-submit">Sign In to Workspace</button>
 
                 <div class="auth-footer-note">
-                    No account? Ask your admin. • ConnectFlow CRM Workspace
+                    No account? Switch to Create Account • ConnectFlow CRM Workspace
+                </div>
+            </form>
+
+            <!-- Form 2: CREATE ACCOUNT -->
+            <form class="auth-form" id="formSignUp" onsubmit="handleSignUp(event)" style="display: none;">
+                <div id="signUpError" style="display:none; color:#ef4444; background:#fef2f2; border:1px solid #fecaca; padding:8px 12px; border-radius:8px; font-size:12.5px; font-weight:600;"></div>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="signUpName" value="" placeholder="John Doe" autocomplete="name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="signUpEmail" value="" placeholder="john@example.com" autocomplete="email" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number (Optional)</label>
+                    <input type="tel" id="signUpPhone" value="" placeholder="+91 9876543210" autocomplete="tel">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signUpPassword" value="" placeholder="At least 8 characters (letter + number)" autocomplete="new-password" minlength="8" required>
+                </div>
+                <button type="submit" class="btn-auth-submit" style="background: #16a34a;">Create Account &amp; Sign In</button>
+
+                <div class="auth-footer-note">
+                    🔒 Secure Authentication • ConnectFlow CRM Workspace
                 </div>
             </form>
 
@@ -3807,12 +3834,9 @@
         }
 
         function getApiBaseUrl() {
-            const origin = (window.location && window.location.origin && window.location.origin.startsWith('http'))
-                ? window.location.origin
-                : 'http://localhost:8080';
             return (window.CONNECTFLOW_CONFIG && window.CONNECTFLOW_CONFIG.API_BASE_URL)
                 || localStorage.getItem('crm_api_base')
-                || `${origin}/api`;
+                || 'http://localhost:8080/api';
         }
 
         function authFetch(url, opts = {}) {
@@ -3872,9 +3896,108 @@
 
         function switchAuthTab(tab) {
             const btnSign = document.getElementById('tabSignInBtn');
+            const btnSignUp = document.getElementById('tabSignUpBtn');
             const formSign = document.getElementById('formSignIn');
-            if (btnSign) btnSign.classList.add('active');
-            if (formSign) formSign.style.display = 'flex';
+            const formSignUp = document.getElementById('formSignUp');
+            const signInErr = document.getElementById('signInError');
+            const signUpErr = document.getElementById('signUpError');
+            if (signInErr) { signInErr.style.display = 'none'; signInErr.textContent = ''; }
+            if (signUpErr) { signUpErr.style.display = 'none'; signUpErr.textContent = ''; }
+
+            if (tab === 'signup') {
+                if (btnSign) btnSign.classList.remove('active');
+                if (btnSignUp) btnSignUp.classList.add('active');
+                if (formSign) formSign.style.display = 'none';
+                if (formSignUp) formSignUp.style.display = 'flex';
+            } else {
+                if (btnSign) btnSign.classList.add('active');
+                if (btnSignUp) btnSignUp.classList.remove('active');
+                if (formSign) formSign.style.display = 'flex';
+                if (formSignUp) formSignUp.style.display = 'none';
+            }
+        }
+
+        async function handleSignUp(e) {
+            e.preventDefault();
+            const fullName = document.getElementById('signUpName').value.trim();
+            const email = document.getElementById('signUpEmail').value.trim();
+            const phone = (document.getElementById('signUpPhone')?.value || '').trim();
+            const password = document.getElementById('signUpPassword').value;
+            const role = 'Calling Team';
+            const errEl = document.getElementById('signUpError');
+            if (errEl) {
+                errEl.style.display = 'none';
+                errEl.textContent = '';
+            }
+            if (!fullName || !email || !password) {
+                if (errEl) {
+                    errEl.textContent = 'Please fill in all required fields.';
+                    errEl.style.display = 'block';
+                }
+                return;
+            }
+
+            try {
+                const payload = { fullName, name: fullName, email, password, role };
+                if (phone) {
+                    payload.phone = phone;
+                    payload.phoneNumber = phone;
+                }
+                const res = await fetch(`${getApiBaseUrl()}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const json = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    const msg = json.message || json.error || 'Could not create account. Please try again.';
+                    if (errEl) {
+                        errEl.textContent = msg;
+                        errEl.style.display = 'block';
+                    } else {
+                        alert(msg);
+                    }
+                    return;
+                }
+
+                const data = json.data || json;
+                if (data && data.token) {
+                    localStorage.setItem('crm_access_token', data.token);
+                    localStorage.setItem('crm_user_role', data.role || role);
+
+                    const userObj = {
+                        id: data.employeeId || data.id || null,
+                        name: data.fullName || data.name || fullName,
+                        email: data.email || email,
+                        role: data.role || role,
+                        avatar: (data.fullName || fullName).split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
+                    };
+                    currentUser = userObj;
+                    setStore('active_user', userObj);
+                    applyUserToUI(userObj);
+                    addAuditLog(userObj.name, 'REGISTER_SUCCESS');
+                    closeAuthModal();
+                    populateCustomerDropdowns();
+                    renderAllViews();
+                    if (typeof checkAndSyncBackend === 'function') {
+                        checkAndSyncBackend(true);
+                    }
+                    showToast(`Account created! Welcome, ${userObj.name}!`);
+                } else {
+                    switchAuthTab('signin');
+                    const signInEmailEl = document.getElementById('signInEmail');
+                    if (signInEmailEl) signInEmailEl.value = email;
+                    showToast('Account created! Please sign in.');
+                }
+            } catch (err) {
+                const msg = 'Server not reachable. Please try again.';
+                if (errEl) {
+                    errEl.textContent = msg;
+                    errEl.style.display = 'block';
+                } else {
+                    alert(msg);
+                }
+            }
         }
 
         async function handleSignIn(e) {
