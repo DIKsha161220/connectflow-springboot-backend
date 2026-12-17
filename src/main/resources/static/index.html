@@ -3807,9 +3807,12 @@
         }
 
         function getApiBaseUrl() {
+            const origin = (window.location && window.location.origin && window.location.origin.startsWith('http'))
+                ? window.location.origin
+                : 'http://localhost:8080';
             return (window.CONNECTFLOW_CONFIG && window.CONNECTFLOW_CONFIG.API_BASE_URL)
                 || localStorage.getItem('crm_api_base')
-                || 'http://localhost:8080/api';
+                || `${origin}/api`;
         }
 
         function authFetch(url, opts = {}) {
